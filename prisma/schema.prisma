@@ -1,0 +1,283 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Authentication (NextAuth.js) ───────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  role          String    @default("CLIENT")
+  password      String?
+  emailVerified DateTime?
+  company       String?
+  phone         String?
+  accounts      Account[]
+  sessions      Session[]
+  tickets       SupportTicket[]   @relation("TicketAuthor")
+  ticketReplies TicketReply[]
+  consultations ConsultationRequest[] @relation("ConsultationClient")
+  blogPosts     BlogPost[]        @relation("BlogAuthor")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Content ────────────────────────────────────────────────
+
+model Service {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  summary     String
+  description String
+  icon        String?
+  category    String
+  benefits    String   @default("[]")
+  useCases    String   @default("[]")
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([featured])
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  content     String
+  coverImage  String?
+  category    String
+  tags        String   @default("[]")
+  authorId    String?
+  author      User?    @relation("BlogAuthor", fields: [authorId], references: [id])
+  authorName  String   @default("NIFTECH Team")
+  published   Boolean  @default(false)
+  featured    Boolean  @default(false)
+  readTime    String?
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([published, publishedAt])
+  @@index([featured])
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  title       String
+  company     String
+  content     String
+  rating      Int      @default(5)
+  avatar      String?
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model CaseStudy {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  client      String
+  industry    String
+  challenge   String
+  solution    String
+  results     String
+  coverImage  String?
+  tags        String   @default("[]")
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Submissions & Requests ─────────────────────────────────
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  category  String
+  subject   String
+  message   String
+  status    String   @default("NEW")
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ConsultationRequest {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  phone         String?
+  company       String?
+  serviceType   String
+  preferredDate String?
+  scheduledAt   DateTime?
+  message       String
+  status        String   @default("NEW")
+  notes         String?
+  clientId      String?
+  client        User?    @relation("ConsultationClient", fields: [clientId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status])
+  @@index([clientId])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model CareerApplication {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String?
+  position    String
+  resumeUrl   String?
+  coverLetter String?
+  status      String   @default("RECEIVED")
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Support Tickets ────────────────────────────────────────
+
+model SupportTicket {
+  id          String       @id @default(cuid())
+  subject     String
+  description String
+  category    String
+  priority    String       @default("MEDIUM")
+  status      String       @default("OPEN")
+  authorId    String
+  author      User         @relation("TicketAuthor", fields: [authorId], references: [id])
+  replies     TicketReply[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([status])
+  @@index([authorId])
+  @@index([priority])
+}
+
+model TicketReply {
+  id        String   @id @default(cuid())
+  content   String
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  isStaff   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ─── Emergency Reports ────────────────────────────────────
+
+model EmergencyReport {
+  id           String   @id @default(cuid())
+  name         String
+  email        String
+  phone        String
+  organization String
+  category     String
+  description  String
+  severity     String   @default("high")
+  status       String   @default("NEW")
+  notes        String?
+  assignedTo   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+  @@index([severity])
+  @@index([createdAt])
+}
+
+// ─── Quote Requests ───────────────────────────────────────
+
+model QuoteRequest {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  service   String
+  message   String?
+  status    String   @default("NEW")
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Health Check Submissions ─────────────────────────────
+
+model HealthCheckSubmission {
+  id          String   @id @default(cuid())
+  email       String?
+  score       Int
+  maxScore    Int
+  riskLevel   String
+  answers     String   @default("{}")
+  createdAt   DateTime @default(now())
+}
