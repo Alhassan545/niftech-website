@@ -18,6 +18,7 @@ const fileTypeColors: Record<string, string> = {
   PDF: "bg-red-50 text-red-600 border-red-100",
   DOCX: "bg-blue-50 text-blue-600 border-blue-100",
   XLSX: "bg-green-50 text-green-600 border-green-100",
+  HTML: "bg-orange-50 text-orange-600 border-orange-100",
 };
 
 export default function DownloadsPage() {

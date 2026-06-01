@@ -2,7 +2,7 @@ export interface DownloadItem {
   id: string;
   title: string;
   description: string;
-  fileType: "PDF" | "DOCX" | "XLSX";
+  fileType: "PDF" | "DOCX" | "XLSX" | "HTML";
   fileSize: string;
   category: "company" | "service" | "checklist";
   href: string;
@@ -13,41 +13,41 @@ export const downloads: DownloadItem[] = [
   {
     id: "company-profile",
     title: "NIFTECH Company Profile",
-    description: "Comprehensive overview of NIFTECH Cyber Security Firm — our services, capabilities, team, and track record.",
-    fileType: "PDF",
-    fileSize: "2.4 MB",
+    description: "Comprehensive overview of NIFTECH Digital Infrastructure — our divisions, services, capabilities, leadership, and track record.",
+    fileType: "HTML",
+    fileSize: "45 KB",
     category: "company",
-    href: "/downloads/company-profile.pdf",
+    href: "/api/downloads/company-profile",
     icon: "Building2",
   },
   {
     id: "service-brochure",
     title: "Service Brochure",
-    description: "Detailed brochure covering all 15+ service categories across cybersecurity, IT, web, cloud, and digital solutions.",
-    fileType: "PDF",
-    fileSize: "3.1 MB",
+    description: "Detailed brochure covering all 15+ service categories across cybersecurity, cloud, IT infrastructure, web, and enterprise solutions.",
+    fileType: "HTML",
+    fileSize: "60 KB",
     category: "service",
-    href: "/downloads/service-brochure.pdf",
+    href: "/api/downloads/service-brochure",
     icon: "FileText",
   },
   {
     id: "cybersecurity-checklist",
     title: "Cybersecurity Checklist",
     description: "Essential cybersecurity measures every organization should implement — a practical, actionable guide for businesses and institutions.",
-    fileType: "PDF",
-    fileSize: "640 KB",
+    fileType: "HTML",
+    fileSize: "35 KB",
     category: "checklist",
-    href: "/downloads/cybersecurity-checklist.pdf",
+    href: "/api/downloads/cybersecurity-checklist",
     icon: "Shield",
   },
   {
     id: "consultation-guide",
     title: "Consultation Guide",
     description: "Prepare for your first consultation — a guide with key information and questions to help us serve you best.",
-    fileType: "PDF",
-    fileSize: "420 KB",
+    fileType: "HTML",
+    fileSize: "30 KB",
     category: "checklist",
-    href: "/downloads/consultation-guide.pdf",
+    href: "/api/downloads/consultation-guide",
     icon: "ClipboardCheck",
   },
 ];
