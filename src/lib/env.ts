@@ -4,7 +4,7 @@ import { z } from "zod";
 // Validated at import time on the server. Fails fast on missing vars.
 
 const serverSchema = z.object({
-  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
   NEXTAUTH_URL: z.string().url("NEXTAUTH_URL must be a valid URL"),
   NEXTAUTH_SECRET: z.string().min(16, "NEXTAUTH_SECRET must be at least 16 characters"),
   RESEND_API_KEY: z.string().optional(),
@@ -39,7 +39,7 @@ validateEnv();
 // ─── Typed accessors ───────────────────────────────────────
 
 export const env = {
-  DATABASE_URL: process.env.DATABASE_URL ?? "",
+  MONGODB_URI: process.env.MONGODB_URI ?? "",
   NEXTAUTH_URL: process.env.NEXTAUTH_URL ?? "http://localhost:3000",
   NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ?? "",
   RESEND_API_KEY: process.env.RESEND_API_KEY ?? "",
