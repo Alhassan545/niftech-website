@@ -113,12 +113,12 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <label htmlFor="contact-subject" className="block text-xs font-semibold text-navy-800 mb-1.5 uppercase tracking-wider">Subject *</label>
-                    <input id="contact-subject" name="subject" required minLength={5} className="input-field" placeholder="Brief subject line" />
+                    <input id="contact-subject" name="subject" required minLength={3} className="input-field" placeholder="Brief subject line" />
                   </div>
                   <div>
                     <label htmlFor="contact-message" className="block text-xs font-semibold text-navy-800 mb-1.5 uppercase tracking-wider">Message *</label>
-                    <textarea id="contact-message" name="message" required minLength={20} rows={5} className="input-field resize-none" placeholder="Describe your needs or questions in detail (at least 20 characters)..." />
-                    <p className="text-xs text-gray-400 mt-1">Minimum 20 characters.</p>
+                    <textarea id="contact-message" name="message" required minLength={10} rows={5} className="input-field resize-none" placeholder="Describe your needs or questions..." />
+                    <p className="text-xs text-gray-400 mt-1">Minimum 10 characters.</p>
                   </div>
                   <SubmitButton state={formState}>
                     Send Message <Send className="ml-2 w-4 h-4" />

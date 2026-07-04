@@ -8,8 +8,8 @@ export const contactFormSchema = z.object({
   phone: z.string().optional(),
   company: z.string().optional(),
   category: z.string().min(1, "Please select a category"),
-  subject: z.string().min(5, "Subject must be at least 5 characters"),
-  message: z.string().min(20, "Message must be at least 20 characters"),
+  subject: z.string().min(3, "Subject must be at least 3 characters"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
 });
 
 export const consultationFormSchema = z.object({
