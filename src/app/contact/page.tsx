@@ -19,10 +19,12 @@ const categories = [
 
 export default function ContactPage() {
   const [formState, setFormState] = useState<FormState>("idle");
+  const [errorMsg, setErrorMsg] = useState<string>("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormState("loading");
+    setErrorMsg("");
     const formData = new FormData(e.currentTarget);
     try {
       const res = await fetch("/api/contact", {
@@ -30,9 +32,15 @@ export default function ContactPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(formData)),
       });
-      if (!res.ok) throw new Error("Failed");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(data?.error || "Something went wrong. Please try again or contact us directly.");
+        setFormState("error");
+        return;
+      }
       setFormState("success");
     } catch {
+      setErrorMsg("Network error. Please check your connection and try again.");
       setFormState("error");
     }
   }
@@ -75,7 +83,7 @@ export default function ContactPage() {
                 </motion.div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  <FormStatus state={formState} />
+                  <FormStatus state={formState} errorMessage={errorMsg || undefined} />
                   <div className="grid sm:grid-cols-2 gap-6">
                     <div>
                       <label htmlFor="contact-name" className="block text-xs font-semibold text-navy-800 mb-1.5 uppercase tracking-wider">Full Name *</label>
@@ -105,11 +113,12 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <label htmlFor="contact-subject" className="block text-xs font-semibold text-navy-800 mb-1.5 uppercase tracking-wider">Subject *</label>
-                    <input id="contact-subject" name="subject" required className="input-field" placeholder="Brief subject line" />
+                    <input id="contact-subject" name="subject" required minLength={5} className="input-field" placeholder="Brief subject line" />
                   </div>
                   <div>
                     <label htmlFor="contact-message" className="block text-xs font-semibold text-navy-800 mb-1.5 uppercase tracking-wider">Message *</label>
-                    <textarea id="contact-message" name="message" required rows={5} className="input-field resize-none" placeholder="Describe your needs or questions in detail..." />
+                    <textarea id="contact-message" name="message" required minLength={20} rows={5} className="input-field resize-none" placeholder="Describe your needs or questions in detail (at least 20 characters)..." />
+                    <p className="text-xs text-gray-400 mt-1">Minimum 20 characters.</p>
                   </div>
                   <SubmitButton state={formState}>
                     Send Message <Send className="ml-2 w-4 h-4" />
