@@ -19,12 +19,46 @@ model User {
   emailVerified DateTime?
   company       String?
   phone         String?
+
+  // ─── MFA readiness ──────────────────────────────────────
+  mfaEnabled    Boolean   @default(false)
+  mfaSecret     String?
+
+  // ─── Employee profile fields (used when role = EMPLOYEE) ─
+  employeeId    String?   @unique
+  department    String?
+  jobTitle      String?
+  hireDate      DateTime?
+  managerId     String?   @db.ObjectId
+
   accounts      Account[]
   sessions      Session[]
   tickets       SupportTicket[]   @relation("TicketAuthor")
   ticketReplies TicketReply[]
   consultations ConsultationRequest[] @relation("ConsultationClient")
   blogPosts     BlogPost[]        @relation("BlogAuthor")
+
+  // ─── Client Portal relations ────────────────────────────
+  clientProjects   Project[]      @relation("ClientProjects")
+  invoices         Invoice[]      @relation("ClientInvoices")
+  meetings         Meeting[]      @relation("MeetingClient")
+  sentMessages     Message[]      @relation("MessageSender")
+  notifications    Notification[]
+  uploadedFiles    FileAsset[]    @relation("FileUploader")
+  activityLogs     AuditLog[]     @relation("AuditActor")
+
+  // ─── Employee Portal relations ──────────────────────────
+  assignedProjects   Project[]        @relation("AssignedEngineer")
+  assignedTickets    SupportTicket[]  @relation("TicketAssignee")
+  timesheets         Timesheet[]
+  leaveRequests      LeaveRequest[]
+  attendanceRecords  Attendance[]
+  performanceReviews PerformanceReview[] @relation("ReviewSubject")
+
+  // ─── CRM ownership ───────────────────────────────────────
+  ownedLeads        Lead[]        @relation("LeadOwner")
+  ownedOpportunities Opportunity[] @relation("OpportunityOwner")
+
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -189,38 +223,55 @@ model NewsletterSubscriber {
 }
 
 model CareerApplication {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  name        String
-  email       String
-  phone       String?
-  position    String
-  resumeUrl   String?
-  documents   String?
-  coverLetter String?
-  status      String   @default("RECEIVED")
-  notes       String?
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  email            String
+  phone            String?
+  position         String
+  resumeUrl        String?
+  documents        String?
+  coverLetter      String?
+  status           String   @default("RECEIVED")
+  notes            String?
+
+  // ─── HR Recruitment fields ──────────────────────────────
+  experience       String?
+  education        String?
+  certificatesUrl  String   @default("[]") // JSON array of file URLs
+  transcriptUrl    String?
+  portfolioUrl     String?
+  interviewNotes   String?
+  recruitmentStage String   @default("APPLIED") // APPLIED, SCREENING, INTERVIEW, OFFERED, HIRED, REJECTED
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([recruitmentStage])
+  @@index([position])
 }
 
 // ─── Support Tickets ────────────────────────────────────────
 
 model SupportTicket {
-  id          String       @id @default(auto()) @map("_id") @db.ObjectId
-  subject     String
-  description String
-  category    String
-  priority    String       @default("MEDIUM")
-  status      String       @default("OPEN")
-  authorId    String       @db.ObjectId
-  author      User         @relation("TicketAuthor", fields: [authorId], references: [id])
-  replies     TicketReply[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id           String       @id @default(auto()) @map("_id") @db.ObjectId
+  subject      String
+  description  String
+  category     String
+  priority     String       @default("MEDIUM")
+  status       String       @default("OPEN")
+  authorId     String       @db.ObjectId
+  author       User         @relation("TicketAuthor", fields: [authorId], references: [id])
+  assignedToId String?      @db.ObjectId
+  assignedTo   User?        @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  replies      TicketReply[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   @@index([status])
   @@index([authorId])
   @@index([priority])
+  @@index([assignedToId])
 }
 
 model TicketReply {
@@ -282,4 +333,387 @@ model HealthCheckSubmission {
   riskLevel   String
   answers     String   @default("{}")
   createdAt   DateTime @default(now())
+}
+
+// ─── Client Portal: Projects & Invoices ──────────────────────
+
+model Project {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  description    String?
+  status         String    @default("PLANNING") // PLANNING, IN_PROGRESS, ON_HOLD, COMPLETED, CANCELLED
+  clientId       String    @db.ObjectId
+  client         User      @relation("ClientProjects", fields: [clientId], references: [id])
+  assignedToId   String?   @db.ObjectId
+  assignedTo     User?     @relation("AssignedEngineer", fields: [assignedToId], references: [id])
+  startDate      DateTime?
+  dueDate        DateTime?
+  completedAt    DateTime?
+  budget         Float?
+  deliverables   String    @default("[]") // JSON array of { name, url, uploadedAt }
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([clientId])
+  @@index([assignedToId])
+  @@index([status])
+}
+
+model Invoice {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  invoiceNo   String    @unique
+  clientId    String    @db.ObjectId
+  client      User      @relation("ClientInvoices", fields: [clientId], references: [id])
+  amount      Float
+  currency    String    @default("USD")
+  status      String    @default("PENDING") // PENDING, PAID, OVERDUE, CANCELLED
+  dueDate     DateTime?
+  paidAt      DateTime?
+  fileUrl     String?
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([clientId])
+  @@index([status])
+}
+
+model Meeting {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  clientId    String?   @db.ObjectId
+  client      User?     @relation("MeetingClient", fields: [clientId], references: [id])
+  scheduledAt DateTime
+  duration    Int       @default(30) // minutes
+  location    String?   // physical address, or "Microsoft Teams"
+  meetingUrl  String?   // Teams/Bookings link
+  status      String    @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED, NO_SHOW
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([clientId])
+  @@index([scheduledAt])
+  @@index([status])
+}
+
+model Message {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  senderId    String   @db.ObjectId
+  sender      User     @relation("MessageSender", fields: [senderId], references: [id])
+  recipientId String?  @db.ObjectId
+  threadId    String?  @db.ObjectId
+  subject     String?
+  content     String
+  isRead      Boolean  @default(false)
+  attachments String   @default("[]")
+  createdAt   DateTime @default(now())
+
+  @@index([senderId])
+  @@index([recipientId])
+  @@index([threadId])
+}
+
+model Notification {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  type      String   @default("INFO") // INFO, SUCCESS, WARNING, ERROR
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+// ─── Files & Audit ────────────────────────────────────────────
+
+model FileAsset {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  url            String
+  category       String   // CV, CERTIFICATE, IMAGE, RESEARCH_PAPER, COMPANY_DOCUMENT, REPORT, PUBLICATION, VIDEO, OTHER
+  mimeType       String
+  size           Int
+  uploadedById   String?  @db.ObjectId
+  uploadedBy     User?    @relation("FileUploader", fields: [uploadedById], references: [id])
+  virusScanStatus String  @default("PENDING") // PENDING, CLEAN, INFECTED, SKIPPED
+  metadata       String   @default("{}")
+  createdAt      DateTime @default(now())
+
+  @@index([category])
+  @@index([uploadedById])
+}
+
+model AuditLog {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  actorId   String?  @db.ObjectId
+  actor     User?    @relation("AuditActor", fields: [actorId], references: [id])
+  action    String   // e.g. "USER_LOGIN", "TICKET_STATUS_CHANGE", "INVOICE_CREATED"
+  entity    String   // e.g. "SupportTicket"
+  entityId  String?
+  metadata  String   @default("{}")
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
+  @@index([entity])
+  @@index([createdAt])
+}
+
+// ─── Employee Portal ────────────────────────────────────────
+
+model Timesheet {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  projectId String?  @db.ObjectId
+  date      DateTime
+  hours     Float
+  notes     String?
+  status    String   @default("SUBMITTED") // SUBMITTED, APPROVED, REJECTED
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([date])
+}
+
+model LeaveRequest {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   // ANNUAL, SICK, UNPAID, MATERNITY, PATERNITY, OTHER
+  startDate DateTime
+  endDate   DateTime
+  reason    String?
+  status    String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Attendance {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  date      DateTime
+  clockIn   DateTime?
+  clockOut  DateTime?
+  status    String   @default("PRESENT") // PRESENT, ABSENT, LATE, REMOTE
+
+  @@index([userId])
+  @@index([date])
+}
+
+model PerformanceReview {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String   @db.ObjectId
+  user       User     @relation("ReviewSubject", fields: [userId], references: [id])
+  reviewerId String?  @db.ObjectId
+  period     String   // e.g. "2026-Q1"
+  score      Float?
+  strengths  String?
+  improvements String?
+  comments   String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Announcement {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  content   String
+  audience  String   @default("ALL") // ALL, EMPLOYEES, CLIENTS
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model PolicyDocument {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  fileUrl     String
+  category    String   @default("GENERAL")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model KnowledgeBaseArticle {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug      String   @unique
+  title     String
+  content   String
+  category  String
+  audience  String   @default("ALL") // ALL, CLIENTS, EMPLOYEES
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+}
+
+// ─── CRM Foundation ───────────────────────────────────────────
+
+model Company {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  industry  String?
+  website   String?
+  phone     String?
+  address   String?
+  notes     String?
+  leads         Lead[]
+  opportunities Opportunity[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  email       String?
+  phone       String?
+  companyId   String?  @db.ObjectId
+  company     Company? @relation(fields: [companyId], references: [id])
+  source      String?  // WEBSITE, REFERRAL, EVENT, COLD_OUTREACH, OTHER
+  status      String   @default("NEW") // NEW, CONTACTED, QUALIFIED, DISQUALIFIED, CONVERTED
+  ownerId     String?  @db.ObjectId
+  owner       User?    @relation("LeadOwner", fields: [ownerId], references: [id])
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([ownerId])
+  @@index([companyId])
+}
+
+model Opportunity {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  companyId    String?  @db.ObjectId
+  company      Company? @relation(fields: [companyId], references: [id])
+  stage        String   @default("PROSPECTING") // PROSPECTING, QUALIFICATION, PROPOSAL, NEGOTIATION, WON, LOST
+  value        Float?
+  currency     String   @default("USD")
+  expectedCloseDate DateTime?
+  ownerId      String?  @db.ObjectId
+  owner        User?    @relation("OpportunityOwner", fields: [ownerId], references: [id])
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([stage])
+  @@index([ownerId])
+  @@index([companyId])
+}
+
+model Quotation {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  quoteNo     String   @unique
+  companyId   String?  @db.ObjectId
+  clientEmail String
+  clientName  String
+  items       String   @default("[]") // JSON array of { description, qty, unitPrice }
+  totalAmount Float
+  currency    String   @default("USD")
+  status      String   @default("DRAFT") // DRAFT, SENT, ACCEPTED, DECLINED, EXPIRED
+  validUntil  DateTime?
+  fileUrl     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+}
+
+model CrmTask {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  dueDate     DateTime?
+  status      String    @default("PENDING") // PENDING, IN_PROGRESS, DONE
+  relatedType String?   // Lead, Opportunity, Company
+  relatedId   String?
+  assignedToId String?  @db.ObjectId
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+  @@index([assignedToId])
+}
+
+// ─── Public Content Collections ──────────────────────────────
+
+model BoardMember {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  title     String
+  bio       String?
+  photoUrl  String?
+  linkedIn  String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ResearchPaper {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  abstract    String
+  authors     String   @default("[]")
+  fileUrl     String?
+  publishedAt DateTime?
+  category    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Publication {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  fileUrl     String?
+  coverImage  String?
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Partner {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  logoUrl   String?
+  website   String?
+  category  String?
+  featured  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model NewsArticle {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  summary     String?
+  sourceUrl   String?
+  imageUrl    String?
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+}
+
+model Event {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  location    String?
+  startDate   DateTime
+  endDate     DateTime?
+  imageUrl    String?
+  registrationUrl String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
