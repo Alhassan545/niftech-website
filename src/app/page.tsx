@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { getFeaturedTestimonials } from "@/data/testimonials";
 import { getFeaturedPosts } from "@/data/blog-posts";
 import { getIcon } from "@/components/ui/icon-map";
@@ -340,7 +341,9 @@ export default function HomePage() {
                 { title: "48hr", sub: "Free Proposals", color: "from-orange-500 to-red-500" },
               ].map((card) => (
                 <div key={card.title} className={`p-6 rounded-2xl bg-gradient-to-br ${card.color} text-white text-center`}>
-                  <span className="block text-3xl font-black">{card.title}</span>
+                  <span className="block text-3xl font-black">
+                    <AnimatedCounter value={card.title} />
+                  </span>
                   <span className="block text-sm text-white/80 mt-1">{card.sub}</span>
                 </div>
               ))}
