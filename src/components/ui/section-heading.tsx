@@ -27,14 +27,14 @@ export function SectionHeading({
     >
       {label && (
         <span className={`inline-block mb-3 text-[11px] font-bold uppercase tracking-[0.15em] ${
-          light ? "text-cyber-400" : "text-cyber-600"
+          light ? "text-cyber-400" : "text-cyber-600 dark:text-cyber-400"
         }`}>
           {label}
         </span>
       )}
       <h2
         className={`text-3xl md:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-tight ${
-          light ? "text-white" : "text-navy-900"
+          light ? "text-white" : "text-navy-900 dark:text-white"
         }`}
       >
         {title}
@@ -43,7 +43,7 @@ export function SectionHeading({
         <p
           className={`mt-4 text-base md:text-lg max-w-2xl leading-relaxed ${
             centered ? "mx-auto" : ""
-          } ${light ? "text-gray-400" : "text-gray-500"}`}
+          } ${light ? "text-gray-400" : "text-gray-500 dark:text-gray-400"}`}
         >
           {description}
         </p>
