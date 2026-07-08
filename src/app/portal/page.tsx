@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Ticket, Calendar, FileText, User, ArrowRight, Shield } from "lucide-react";
+import { Ticket, Calendar, FileText, User, ArrowRight } from "lucide-react";
+
+interface TicketItem { id: string; subject: string; status: string; createdAt: string; }
+interface ConsultationItem { id: string; serviceType: string; status: string; createdAt: string; }
 
 const quickLinks = [
   { label: "Submit Ticket", description: "Get help from our support team", href: "/portal/tickets/new", icon: Ticket, color: "bg-purple-500" },
@@ -13,6 +17,13 @@ const quickLinks = [
 
 export default function PortalDashboard() {
   const { data: session } = useSession();
+  const [tickets, setTickets] = useState<TicketItem[]>([]);
+  const [consultations, setConsultations] = useState<ConsultationItem[]>([]);
+
+  useEffect(() => {
+    fetch("/api/portal/tickets").then((r) => (r.ok ? r.json() : [])).then((data) => setTickets(data.slice(0, 3)));
+    fetch("/api/portal/consultations").then((r) => (r.ok ? r.json() : [])).then((data) => setConsultations(data.slice(0, 3)));
+  }, []);
 
   return (
     <div>
@@ -43,24 +54,52 @@ export default function PortalDashboard() {
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-xl border border-gray-100 p-6">
           <h2 className="text-lg font-bold text-navy-900 mb-4">Recent Tickets</h2>
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <Ticket className="w-10 h-10 text-gray-200 mb-3" />
-            <p className="text-sm text-gray-400">No tickets yet</p>
-            <Link href="/portal/tickets/new" className="text-xs text-cyber-600 font-medium mt-2 hover:underline">
-              Create your first ticket &rarr;
-            </Link>
-          </div>
+          {tickets.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <Ticket className="w-10 h-10 text-gray-200 mb-3" />
+              <p className="text-sm text-gray-400">No tickets yet</p>
+              <Link href="/portal/tickets/new" className="text-xs text-cyber-600 font-medium mt-2 hover:underline">
+                Create your first ticket &rarr;
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {tickets.map((t) => (
+                <Link key={t.id} href="/portal/tickets" className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 hover:bg-gray-50/50 -mx-2 px-2 rounded-lg">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-navy-900 truncate">{t.subject}</p>
+                    <p className="text-xs text-gray-400">{new Date(t.createdAt).toLocaleDateString()}</p>
+                  </div>
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-cyber-50 text-cyber-700 shrink-0">{t.status}</span>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="text-lg font-bold text-navy-900 mb-4">Upcoming Consultations</h2>
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <Calendar className="w-10 h-10 text-gray-200 mb-3" />
-            <p className="text-sm text-gray-400">No upcoming consultations</p>
-            <Link href="/portal/consultations/new" className="text-xs text-cyber-600 font-medium mt-2 hover:underline">
-              Book a consultation &rarr;
-            </Link>
-          </div>
+          <h2 className="text-lg font-bold text-navy-900 mb-4">Recent Consultations</h2>
+          {consultations.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <Calendar className="w-10 h-10 text-gray-200 mb-3" />
+              <p className="text-sm text-gray-400">No upcoming consultations</p>
+              <Link href="/portal/consultations/new" className="text-xs text-cyber-600 font-medium mt-2 hover:underline">
+                Book a consultation &rarr;
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {consultations.map((c) => (
+                <Link key={c.id} href="/portal/consultations" className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 hover:bg-gray-50/50 -mx-2 px-2 rounded-lg">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-navy-900 truncate">{c.serviceType}</p>
+                    <p className="text-xs text-gray-400">{new Date(c.createdAt).toLocaleDateString()}</p>
+                  </div>
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-cyber-50 text-cyber-700 shrink-0">{c.status}</span>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

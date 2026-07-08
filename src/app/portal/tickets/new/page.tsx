@@ -26,10 +26,22 @@ export default function NewTicketPage() {
     defaultValues: { priority: "MEDIUM" },
   });
 
-  async function onSubmit(_data: SupportTicketFormData) {
-    // TODO: Connect to /api/portal/tickets POST endpoint
-    alert("Ticket submitted (placeholder). Connect database to persist.");
-    router.push("/portal/tickets");
+  async function onSubmit(data: SupportTicketFormData) {
+    try {
+      const res = await fetch("/api/portal/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        alert(body.error || "Failed to submit ticket. Please try again.");
+        return;
+      }
+      router.push("/portal/tickets");
+    } catch {
+      alert("Something went wrong. Please try again.");
+    }
   }
 
   return (

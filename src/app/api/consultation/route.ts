@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { consultationEmail } from "@/lib/email";
 import { consultationFormSchema } from "@/lib/validations";
@@ -19,8 +21,16 @@ export async function POST(request: Request) {
 
     const { name, email, phone, company, serviceType, message, preferredDate } = result.data;
 
+    // If booked from the client portal, link it to the authenticated user
+    const session = await getServerSession(authOptions);
+    const clientId = (session?.user as { id?: string } | undefined)?.id;
+
     await prisma.consultationRequest.create({
-      data: { name, email, phone: phone || null, company: company || null, serviceType, message: message || "", preferredDate: preferredDate || null },
+      data: {
+        name, email, phone: phone || null, company: company || null, serviceType,
+        message: message || "", preferredDate: preferredDate || null,
+        ...(clientId && { clientId }),
+      },
     });
 
     await consultationEmail({ name, email, phone, company, serviceInterest: serviceType, message, preferredDate });
