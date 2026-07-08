@@ -182,7 +182,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto container-padding">
           <SectionHeading
             label="Our Services"
-            title="15 Service Categories. 200+ Professional Services."
+            title="16 Service Categories. 200+ Professional Services."
             description="From cybersecurity and managed IT to web development, systems development, cloud services, and digital innovation — we deliver everything your organization needs."
           />
 

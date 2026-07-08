@@ -4,7 +4,13 @@ import { useEffect, useState, useCallback } from "react";
 import { RefreshCw } from "lucide-react";
 import { StatusSelect, DeleteButton, ViewButton, DetailModal } from "@/components/admin/admin-actions";
 
-interface Application { id: string; name: string; email: string; phone: string | null; position: string; coverLetter: string | null; resumeUrl: string | null; status: string; createdAt: string; }
+interface AppDoc { label: string; name: string; url: string; type: string; size: number; }
+interface Application { id: string; name: string; email: string; phone: string | null; position: string; coverLetter: string | null; resumeUrl: string | null; documents: string | null; status: string; createdAt: string; }
+
+function parseDocs(raw: string | null): AppDoc[] {
+  if (!raw) return [];
+  try { const d = JSON.parse(raw); return Array.isArray(d) ? d : []; } catch { return []; }
+}
 
 export default function AdminApplicationsPage() {
   const [items, setItems] = useState<Application[]>([]);
@@ -99,7 +105,28 @@ export default function AdminApplicationsPage() {
             <div><span className="font-semibold text-navy-900">Phone:</span> {selected.phone || "—"}</div>
             <div><span className="font-semibold text-navy-900">Position:</span> {selected.position}</div>
             <div><span className="font-semibold text-navy-900">Cover Letter:</span><p className="mt-1 text-gray-600 whitespace-pre-wrap">{selected.coverLetter || "—"}</p></div>
-            {selected.resumeUrl && <div><span className="font-semibold text-navy-900">Resume:</span> <a href={selected.resumeUrl} target="_blank" rel="noopener" className="text-cyber-600 hover:underline">Download</a></div>}
+            {(() => {
+              const docs = parseDocs(selected.documents);
+              if (docs.length > 0) {
+                return (
+                  <div>
+                    <span className="font-semibold text-navy-900">Documents:</span>
+                    <ul className="mt-1 space-y-1">
+                      {docs.map((d, i) => (
+                        <li key={i}>
+                          <a href={d.url} target="_blank" rel="noopener" className="text-cyber-600 hover:underline">
+                            {d.label}: {d.name} ({Math.round(d.size / 1024)} KB)
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              }
+              return selected.resumeUrl ? (
+                <div><span className="font-semibold text-navy-900">Resume:</span> <a href={selected.resumeUrl} target="_blank" rel="noopener" className="text-cyber-600 hover:underline">Download</a></div>
+              ) : null;
+            })()}
             <a href={`mailto:${selected.email}?subject=NIFTECH - Your Application for ${selected.position}`} className="inline-block mt-2 px-4 py-2 rounded-lg bg-cyber-500 text-white text-sm font-semibold hover:bg-cyber-600 transition-colors">Reply via Email</a>
           </div>
         )}

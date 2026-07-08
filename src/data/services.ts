@@ -4,7 +4,7 @@ export interface Service {
   summary: string;
   description: string;
   icon: string;
-  category: "cybersecurity" | "it-solutions" | "training";
+  category: "cybersecurity" | "it-solutions" | "training" | "research";
   benefits: string[];
   useCases: string[];
   featured: boolean;
@@ -382,6 +382,28 @@ export const services: Service[] = [
       "Corporate cybersecurity awareness training",
       "IT team skills development",
       "Digital literacy programs for staff",
+    ],
+    featured: true,
+  },
+  {
+    slug: "research-and-development",
+    title: "Research & Development",
+    summary:
+      "Applied research and innovation in cybersecurity, AI, digital transformation, and emerging technologies.",
+    description:
+      "NIFTECH conducts applied research and development in cybersecurity, artificial intelligence, digital transformation, software systems, data analytics, blockchain, cloud computing, HealthTech, AgriTech, EdTech, and emerging technologies. We support institutions, businesses, government agencies, NGOs, and development partners with research-backed digital solutions, feasibility studies, technical assessments, innovation strategy, and technology implementation frameworks.",
+    icon: "FlaskConical",
+    category: "research",
+    benefits: [
+      "Research-backed, evidence-driven digital solutions",
+      "Feasibility studies and technical assessments",
+      "Innovation strategy and technology roadmaps",
+      "Access to emerging technology expertise (AI, blockchain, IoT)",
+    ],
+    useCases: [
+      "Technology feasibility studies for government and NGOs",
+      "Innovation strategy for digital transformation programs",
+      "Applied research for HealthTech, AgriTech, and EdTech solutions",
     ],
     featured: true,
   },

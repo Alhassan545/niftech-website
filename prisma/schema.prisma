@@ -195,6 +195,7 @@ model CareerApplication {
   phone       String?
   position    String
   resumeUrl   String?
+  documents   String?
   coverLetter String?
   status      String   @default("RECEIVED")
   notes       String?

@@ -23,6 +23,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { HowWeWork } from "@/components/sections/how-we-work";
 import { CTAStrip } from "@/components/sections/cta-strip";
 import { teamMembers } from "@/data/team";
+import { boardMembers } from "@/data/board";
 
 const coreValues = [
   {
@@ -147,38 +148,33 @@ export default function AboutPage() {
               viewport={{ once: true }}
             >
               <SectionHeading
-                label="Our Story"
-                title="Why NIFTECH Was Founded"
+                label="Who We Are"
+                title="About NIFTECH"
                 centered={false}
               />
               <div className="space-y-4 text-gray-600 leading-relaxed">
                 <p>
-                  NIFTECH Cyber Security Firm was born from a clear observation:
-                  organizations across Sierra Leone and much of Africa face
-                  growing digital threats but have limited access to professional,
-                  affordable cybersecurity services. Government agencies, NGOs,
-                  schools, healthcare facilities, and businesses are
-                  digitizing rapidly — yet many lack the security expertise and
-                  infrastructure to protect their operations.
+                  NIFTECH Cyber Security Firm is a leading technology and
+                  cybersecurity company committed to providing innovative,
+                  secure, and scalable digital solutions. We specialize in
+                  cybersecurity, research and development, managed IT services,
+                  software and systems development, Agtech, web and mobile
+                  application development, cloud computing, HealthTech, digital
+                  transformation, and professional ICT training.
                 </p>
                 <p>
-                  Founded by <strong>Engr. Alhassan Koroma</strong>, a cybersecurity
-                  and ICT professional with years of hands-on experience in
-                  government, international NGOs, and the technology sector,
-                  NIFTECH was established to bridge this gap. Drawing on a
-                  strong academic foundation, industry certifications, and
-                  international exposure, NIFTECH delivers cybersecurity and
-                  IT solutions built on trust, technical competence, and a
-                  genuine commitment to protecting the organizations that serve
-                  our communities.
+                  We serve small and medium-sized enterprises, government
+                  institutions, non-governmental organizations, educational
+                  institutions, startups, and large enterprises. By combining
+                  technical expertise with industry best practices, we help
+                  clients strengthen cyber resilience, optimize operations,
+                  drive digital innovation, and achieve sustainable growth.
                 </p>
                 <p>
-                  Our work extends beyond Sierra Leone. With a global perspective
-                  gained through academic pursuits in China and professional
-                  engagement across international networks, NIFTECH operates
-                  with the standards and vision of a company built for the
-                  global stage — while never losing sight of the communities
-                  where it all began.
+                  Headquartered in Sierra Leone, NIFTECH serves clients across
+                  Africa and globally, delivering reliable, high-quality
+                  technology solutions that address current challenges and
+                  prepare organizations for future opportunities.
                 </p>
               </div>
             </motion.div>
@@ -373,8 +369,105 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Team Section */}
+      {/* Board of Directors */}
       <section className="section-padding bg-white">
+        <div className="max-w-7xl mx-auto container-padding">
+          <SectionHeading
+            label="Governance"
+            title="Board of Directors & Strategic Leadership"
+            description="Distinguished leaders providing strategic direction, governance, and international vision for NIFTECH."
+          />
+
+          <div className="space-y-10">
+            {boardMembers.map((member) => (
+              <motion.div
+                key={member.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="grid lg:grid-cols-5 gap-8 lg:gap-10 items-start rounded-3xl border border-gray-100 bg-gradient-to-br from-white to-gray-50 p-6 md:p-10 shadow-sm"
+              >
+                <div className="lg:col-span-2">
+                  <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden shadow-xl">
+                    <Image
+                      src={member.image}
+                      alt={member.name}
+                      width={600}
+                      height={800}
+                      className="w-full h-full object-cover object-top"
+                    />
+                    <div className="absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500 text-white text-xs font-semibold shadow-lg">
+                      <Award className="w-3.5 h-3.5" />
+                      {member.role}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-3 space-y-5">
+                  <div>
+                    <h3 className="text-2xl md:text-3xl font-bold text-navy-900">
+                      {member.name}
+                    </h3>
+                    <p className="text-cyber-600 font-semibold mt-1">
+                      {member.title}
+                    </p>
+                  </div>
+
+                  <p className="text-gray-600 leading-relaxed">
+                    {member.summary}
+                  </p>
+
+                  <div>
+                    <h4 className="text-sm font-bold text-navy-900 uppercase tracking-wider mb-3">
+                      Key Highlights
+                    </h4>
+                    <ul className="space-y-2">
+                      {member.highlights.map((h) => (
+                        <li key={h} className="flex items-start gap-3">
+                          <CheckCircle2 className="w-4 h-4 text-green-500 mt-1 shrink-0" />
+                          <span className="text-sm text-gray-700">{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4 className="text-sm font-bold text-navy-900 uppercase tracking-wider mb-3">
+                      Areas of Expertise
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {member.expertise.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-3 py-1.5 rounded-full bg-navy-50 text-navy-700 text-sm font-medium"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {member.cvUrl && (
+                    <a
+                      href={member.cvUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex"
+                    >
+                      <Button variant="outline" size="sm">
+                        <Download className="mr-2 w-4 h-4" /> View Full Profile (CV)
+                      </Button>
+                    </a>
+                  )}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Team Section */}
+      <section className="section-padding bg-gray-50">
         <div className="max-w-7xl mx-auto container-padding">
           <SectionHeading
             label="Our Team"
