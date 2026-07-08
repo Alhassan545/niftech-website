@@ -1,14 +1,28 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
+import { applicationUpdateSchema } from "@/lib/validations";
 
 export const dynamic = "force-dynamic";
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const { error } = await requireAdmin();
   if (error) return error;
-  const data = await req.json();
-  const record = await prisma.careerApplication.update({ where: { id: params.id }, data: { status: data.status } });
+  const body = await req.json();
+  const result = applicationUpdateSchema.safeParse(body);
+  if (!result.success) {
+    return NextResponse.json({ error: result.error.errors[0]?.message || "Invalid input." }, { status: 400 });
+  }
+  const { status, recruitmentStage, interviewNotes, notes } = result.data;
+  const record = await prisma.careerApplication.update({
+    where: { id: params.id },
+    data: {
+      ...(status !== undefined && { status }),
+      ...(recruitmentStage !== undefined && { recruitmentStage }),
+      ...(interviewNotes !== undefined && { interviewNotes }),
+      ...(notes !== undefined && { notes }),
+    },
+  });
   return NextResponse.json(record);
 }
 

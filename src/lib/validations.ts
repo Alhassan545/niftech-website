@@ -32,6 +32,9 @@ export const careerApplicationSchema = z.object({
   phone: z.string().optional(),
   position: z.string().min(1, "Please select a position"),
   coverLetter: z.string().optional(),
+  experience: z.string().optional(),
+  education: z.string().optional(),
+  portfolioUrl: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
 });
 
 export const emergencyReportSchema = z.object({
@@ -93,7 +96,9 @@ export const consultationUpdateSchema = z.object({
 });
 
 export const applicationUpdateSchema = z.object({
-  status: z.enum(["RECEIVED", "SCREENING", "INTERVIEW", "OFFERED", "REJECTED", "CLOSED"]),
+  status: z.enum(["RECEIVED", "SCREENING", "INTERVIEW", "OFFERED", "REJECTED", "CLOSED"]).optional(),
+  recruitmentStage: z.enum(["APPLIED", "SCREENING", "INTERVIEW", "OFFERED", "HIRED", "REJECTED"]).optional(),
+  interviewNotes: z.string().optional(),
   notes: z.string().optional(),
 });
 

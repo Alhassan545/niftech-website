@@ -15,6 +15,7 @@ const FILE_FIELDS: { field: string; label: string }[] = [
   { field: "resume", label: "CV / Resume" },
   { field: "coverLetterFile", label: "Cover Letter" },
   { field: "certificates", label: "Certificates" },
+  { field: "transcript", label: "Transcript" },
   { field: "otherDocuments", label: "Other Documents" },
 ];
 
@@ -27,6 +28,9 @@ async function handleMultipart(request: Request) {
     phone: String(form.get("phone") || "") || undefined,
     position: String(form.get("position") || ""),
     coverLetter: String(form.get("coverLetter") || "") || undefined,
+    experience: String(form.get("experience") || "") || undefined,
+    education: String(form.get("education") || "") || undefined,
+    portfolioUrl: String(form.get("portfolioUrl") || "") || undefined,
   };
 
   const result = careerApplicationSchema.safeParse(fields);
@@ -79,8 +83,10 @@ async function handleMultipart(request: Request) {
   }
 
   const resume = uploaded.find((u) => u.label === "CV / Resume");
+  const transcript = uploaded.find((u) => u.label === "Transcript");
+  const certificates = uploaded.filter((u) => u.label === "Certificates");
 
-  const { name, email, phone, position, coverLetter } = result.data;
+  const { name, email, phone, position, coverLetter, experience, education, portfolioUrl } = result.data;
 
   await prisma.careerApplication.create({
     data: {
@@ -91,6 +97,11 @@ async function handleMultipart(request: Request) {
       coverLetter: coverLetter || null,
       resumeUrl: resume?.url || null,
       documents: JSON.stringify(uploaded),
+      experience: experience || null,
+      education: education || null,
+      portfolioUrl: portfolioUrl || null,
+      transcriptUrl: transcript?.url || null,
+      certificatesUrl: JSON.stringify(certificates),
     },
   });
 

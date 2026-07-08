@@ -104,7 +104,7 @@ export function RoleSelect({
   current: string;
   onUpdate?: () => void;
 }) {
-  const roles = ["CLIENT", "EDITOR", "ADMIN", "SUPER_ADMIN"];
+  const roles = ["CLIENT", "EMPLOYEE", "EDITOR", "ADMIN", "SUPER_ADMIN"];
   const [value, setValue] = useState(current);
   const [loading, setLoading] = useState(false);
 
