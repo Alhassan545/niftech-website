@@ -20,6 +20,13 @@ export default withAuth(
       }
     }
 
+    // Employee portal routes: require EMPLOYEE, ADMIN, or SUPER_ADMIN role
+    if (pathname.startsWith("/employee")) {
+      if (!["EMPLOYEE", "ADMIN", "SUPER_ADMIN"].includes((token?.role as string) || "")) {
+        return NextResponse.redirect(new URL("/auth/login?error=unauthorized", req.url));
+      }
+    }
+
     return NextResponse.next();
   },
   {
@@ -29,7 +36,7 @@ export default withAuth(
         // Allow auth pages without token
         if (pathname.startsWith("/auth")) return true;
         // Protected routes need token
-        if (pathname.startsWith("/admin") || pathname.startsWith("/portal")) {
+        if (pathname.startsWith("/admin") || pathname.startsWith("/portal") || pathname.startsWith("/employee")) {
           return !!token;
         }
         // All other routes are public
@@ -40,5 +47,5 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ["/admin/:path*", "/portal/:path*"],
+  matcher: ["/admin/:path*", "/portal/:path*", "/employee/:path*"],
 };

@@ -115,6 +115,29 @@ export const ticketReplySchema = z.object({
   content: z.string().min(5, "Reply must be at least 5 characters"),
 });
 
+// ─── Employee Portal Schemas ────────────────────────────────
+
+export const timesheetSchema = z.object({
+  date: z.string().min(1, "Date is required"),
+  hours: z.coerce.number().min(0.25, "Hours must be at least 0.25").max(24, "Hours cannot exceed 24"),
+  projectId: z.string().optional().or(z.literal("")),
+  notes: z.string().optional(),
+});
+
+export const leaveRequestSchema = z.object({
+  type: z.enum(["ANNUAL", "SICK", "UNPAID", "MATERNITY", "PATERNITY", "OTHER"]),
+  startDate: z.string().min(1, "Start date is required"),
+  endDate: z.string().min(1, "End date is required"),
+  reason: z.string().optional(),
+}).refine((data) => new Date(data.endDate) >= new Date(data.startDate), {
+  message: "End date must be on or after start date",
+  path: ["endDate"],
+});
+
+export const attendanceClockSchema = z.object({
+  action: z.enum(["CLOCK_IN", "CLOCK_OUT"]),
+});
+
 // ─── Types ──────────────────────────────────────────────────
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
@@ -126,3 +149,5 @@ export type RegisterFormData = z.infer<typeof registerSchema>;
 export type BlogPostFormData = z.infer<typeof blogPostSchema>;
 export type SupportTicketFormData = z.infer<typeof supportTicketSchema>;
 export type TicketReplyFormData = z.infer<typeof ticketReplySchema>;
+export type TimesheetFormData = z.infer<typeof timesheetSchema>;
+export type LeaveRequestFormData = z.infer<typeof leaveRequestSchema>;
