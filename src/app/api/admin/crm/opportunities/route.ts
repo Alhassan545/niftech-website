@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 import { opportunitySchema } from "@/lib/validations";
+import { recordAuditLog } from "@/lib/audit-log";
+import { getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,15 @@ export async function POST(req: Request) {
       notes,
       ownerId: ownerId || null,
     },
+  });
+
+  await recordAuditLog({
+    actorId: ownerId,
+    action: "OPPORTUNITY_CREATED",
+    entity: "Opportunity",
+    entityId: opportunity.id,
+    metadata: { value, currency, stage },
+    ipAddress: getClientIp(req),
   });
 
   return NextResponse.json({ success: true, opportunity }, { status: 201 });

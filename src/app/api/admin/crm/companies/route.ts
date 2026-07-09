@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 import { companySchema } from "@/lib/validations";
+import { recordAuditLog } from "@/lib/audit-log";
+import { getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const { error } = await requireAdmin();
+  const { error, session } = await requireAdmin();
   if (error) return error;
 
   const body = await req.json();
@@ -28,6 +30,14 @@ export async function POST(req: Request) {
   const { name, industry, website, phone, address, notes } = result.data;
   const company = await prisma.company.create({
     data: { name, industry, website: website || null, phone, address, notes },
+  });
+
+  await recordAuditLog({
+    actorId: (session?.user as { id?: string } | undefined)?.id,
+    action: "COMPANY_CREATED",
+    entity: "Company",
+    entityId: company.id,
+    ipAddress: getClientIp(req),
   });
 
   return NextResponse.json({ success: true, company }, { status: 201 });

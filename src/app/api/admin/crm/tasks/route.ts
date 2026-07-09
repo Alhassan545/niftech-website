@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 import { crmTaskSchema } from "@/lib/validations";
+import { recordAuditLog } from "@/lib/audit-log";
+import { getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +37,14 @@ export async function POST(req: Request) {
       relatedId: relatedId || null,
       assignedToId: assignedToId || null,
     },
+  });
+
+  await recordAuditLog({
+    actorId: assignedToId,
+    action: "CRM_TASK_CREATED",
+    entity: "CrmTask",
+    entityId: task.id,
+    ipAddress: getClientIp(req),
   });
 
   return NextResponse.json({ success: true, task }, { status: 201 });

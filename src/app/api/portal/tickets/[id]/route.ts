@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ticketReplySchema } from "@/lib/validations";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,11 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const ticket = await prisma.supportTicket.findUnique({ where: { id: params.id } });
   if (!ticket || ticket.authorId !== userId) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  const { success } = rateLimit(`ticket-reply:${userId}`, 20, 60_000);
+  if (!success) {
+    return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429 });
   }
 
   const body = await req.json();

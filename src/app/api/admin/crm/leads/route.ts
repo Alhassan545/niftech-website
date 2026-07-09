@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 import { leadSchema } from "@/lib/validations";
+import { recordAuditLog } from "@/lib/audit-log";
+import { getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,14 @@ export async function POST(req: Request) {
       notes,
       ownerId: ownerId || null,
     },
+  });
+
+  await recordAuditLog({
+    actorId: ownerId,
+    action: "LEAD_CREATED",
+    entity: "Lead",
+    entityId: lead.id,
+    ipAddress: getClientIp(req),
   });
 
   return NextResponse.json({ success: true, lead }, { status: 201 });

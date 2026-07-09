@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireEmployee } from "@/lib/employee-auth";
 import { attendanceClockSchema } from "@/lib/validations";
+import { rateLimit } from "@/lib/rate-limit";
+import { recordAuditLog } from "@/lib/audit-log";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +34,11 @@ export async function POST(req: Request) {
   const { error, userId } = await requireEmployee();
   if (error) return error;
 
+  const { success } = rateLimit(`employee-attendance:${userId}`, 10, 60_000);
+  if (!success) {
+    return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429 });
+  }
+
   const body = await req.json();
   const result = attendanceClockSchema.safeParse(body);
   if (!result.success) {
@@ -52,6 +59,7 @@ export async function POST(req: Request) {
     const record = await prisma.attendance.create({
       data: { userId: userId!, date: today, clockIn: now, status: "PRESENT" },
     });
+    await recordAuditLog({ actorId: userId, action: "ATTENDANCE_CLOCK_IN", entity: "Attendance", entityId: record.id });
     return NextResponse.json({ success: true, record }, { status: 201 });
   }
 
@@ -66,5 +74,6 @@ export async function POST(req: Request) {
     where: { id: existing.id },
     data: { clockOut: now },
   });
+  await recordAuditLog({ actorId: userId, action: "ATTENDANCE_CLOCK_OUT", entity: "Attendance", entityId: record.id });
   return NextResponse.json({ success: true, record });
 }
