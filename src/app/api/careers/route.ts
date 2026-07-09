@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { careerEmail } from "@/lib/email";
 import { careerApplicationSchema } from "@/lib/validations";
+import { rateLimitGuard } from "@/lib/rate-limit";
 import {
   isStorageConfigured,
   uploadDocument,
@@ -138,6 +139,9 @@ async function handleJson(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = rateLimitGuard(request, "careers", 3, 60_000);
+  if (limited) return limited;
+
   try {
     const contentType = request.headers.get("content-type") || "";
     if (contentType.includes("multipart/form-data")) {

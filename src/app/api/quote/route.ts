@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { quoteEmail } from "@/lib/email";
 import { quoteRequestSchema } from "@/lib/validations";
+import { rateLimitGuard } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const limited = rateLimitGuard(request, "quote", 5, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await request.json();
 

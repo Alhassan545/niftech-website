@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { supportTicketSchema } from "@/lib/validations";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,11 @@ export async function GET() {
 export async function POST(req: Request) {
   const { error, userId } = await requireClient();
   if (error) return error;
+
+  const { success } = rateLimit(`portal-tickets:${userId}`, 10, 60_000);
+  if (!success) {
+    return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429 });
+  }
 
   const body = await req.json();
   const result = supportTicketSchema.safeParse(body);

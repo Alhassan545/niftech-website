@@ -1,10 +1,38 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
+const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * Defense-in-depth CSRF check: for state-changing API requests, verify the
+ * Origin (or Referer) header matches this site's own origin. NextAuth's
+ * SameSite=Lax session cookie already blocks most cross-site cookie-bearing
+ * requests; this catches the remaining edge cases.
+ */
+function isSameOriginApiMutation(req: Request & { nextUrl: URL }) {
+  if (!req.nextUrl.pathname.startsWith("/api/")) return true;
+  if (req.nextUrl.pathname.startsWith("/api/auth/")) return true; // NextAuth handles its own CSRF
+  if (!UNSAFE_METHODS.has(req.method)) return true;
+
+  const origin = req.headers.get("origin") || req.headers.get("referer");
+  if (!origin) return true; // same-origin server-to-server / non-browser calls have no Origin header
+
+  try {
+    const originHost = new URL(origin).host;
+    return originHost === req.nextUrl.host;
+  } catch {
+    return false;
+  }
+}
+
 export default withAuth(
   function middleware(req) {
     const token = req.nextauth.token;
     const { pathname } = req.nextUrl;
+
+    if (!isSameOriginApiMutation(req)) {
+      return NextResponse.json({ error: "Cross-origin request blocked." }, { status: 403 });
+    }
 
     // Admin routes: require SUPER_ADMIN, ADMIN, or EDITOR role
     if (pathname.startsWith("/admin")) {
@@ -47,5 +75,5 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ["/admin/:path*", "/portal/:path*", "/employee/:path*"],
+  matcher: ["/admin/:path*", "/portal/:path*", "/employee/:path*", "/api/:path*"],
 };

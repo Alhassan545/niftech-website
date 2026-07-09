@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { recordAuditLog } from "@/lib/audit-log";
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
@@ -66,6 +67,16 @@ export const authOptions: NextAuthOptions = {
         (session.user as { role: string }).role = token.role as string;
       }
       return session;
+    },
+  },
+  events: {
+    async signIn({ user }) {
+      await recordAuditLog({
+        actorId: user.id,
+        action: "USER_LOGIN",
+        entity: "User",
+        entityId: user.id,
+      });
     },
   },
 };

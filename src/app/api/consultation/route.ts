@@ -4,8 +4,12 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { consultationEmail } from "@/lib/email";
 import { consultationFormSchema } from "@/lib/validations";
+import { rateLimitGuard } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const limited = rateLimitGuard(request, "consultation", 5, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await request.json();
 
