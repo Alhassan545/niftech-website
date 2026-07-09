@@ -138,6 +138,46 @@ export const attendanceClockSchema = z.object({
   action: z.enum(["CLOCK_IN", "CLOCK_OUT"]),
 });
 
+// ─── CRM Schemas ────────────────────────────────────────────
+
+export const companySchema = z.object({
+  name: z.string().min(2, "Company name must be at least 2 characters"),
+  industry: z.string().optional(),
+  website: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  address: z.string().optional(),
+  notes: z.string().optional(),
+});
+
+export const leadSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  companyId: z.string().optional().or(z.literal("")),
+  source: z.enum(["WEBSITE", "REFERRAL", "EVENT", "COLD_OUTREACH", "OTHER"]).optional(),
+  status: z.enum(["NEW", "CONTACTED", "QUALIFIED", "DISQUALIFIED", "CONVERTED"]).default("NEW"),
+  notes: z.string().optional(),
+});
+
+export const opportunitySchema = z.object({
+  title: z.string().min(2, "Title must be at least 2 characters"),
+  companyId: z.string().optional().or(z.literal("")),
+  stage: z.enum(["PROSPECTING", "QUALIFICATION", "PROPOSAL", "NEGOTIATION", "WON", "LOST"]).default("PROSPECTING"),
+  value: z.coerce.number().min(0).optional(),
+  currency: z.string().default("USD"),
+  expectedCloseDate: z.string().optional().or(z.literal("")),
+  notes: z.string().optional(),
+});
+
+export const crmTaskSchema = z.object({
+  title: z.string().min(2, "Title must be at least 2 characters"),
+  description: z.string().optional(),
+  dueDate: z.string().optional().or(z.literal("")),
+  status: z.enum(["PENDING", "IN_PROGRESS", "DONE"]).default("PENDING"),
+  relatedType: z.enum(["Lead", "Opportunity", "Company"]).optional().or(z.literal("")),
+  relatedId: z.string().optional().or(z.literal("")),
+});
+
 // ─── Types ──────────────────────────────────────────────────
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
@@ -151,3 +191,7 @@ export type SupportTicketFormData = z.infer<typeof supportTicketSchema>;
 export type TicketReplyFormData = z.infer<typeof ticketReplySchema>;
 export type TimesheetFormData = z.infer<typeof timesheetSchema>;
 export type LeaveRequestFormData = z.infer<typeof leaveRequestSchema>;
+export type CompanyFormData = z.infer<typeof companySchema>;
+export type LeadFormData = z.infer<typeof leadSchema>;
+export type OpportunityFormData = z.infer<typeof opportunitySchema>;
+export type CrmTaskFormData = z.infer<typeof crmTaskSchema>;

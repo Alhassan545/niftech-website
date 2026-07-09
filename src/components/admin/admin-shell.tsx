@@ -21,11 +21,13 @@ import {
   Home,
   AlertTriangle,
   ClipboardList,
+  Building2,
 } from "lucide-react";
 
 const sidebarLinks = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Blog Posts", href: "/admin/blog", icon: FileText },
+  { label: "CRM", href: "/admin/crm", icon: Building2 },
   { label: "Consultations", href: "/admin/consultations", icon: Calendar },
   { label: "Contact Messages", href: "/admin/contacts", icon: MessageSquare },
   { label: "Quote Requests", href: "/admin/quotes", icon: ClipboardList },
