@@ -31,6 +31,35 @@ model User {
   hireDate      DateTime?
   managerId     String?   @db.ObjectId
 
+  // ─── Employee Management (Phase 3) ──────────────────────
+  photoUrl        String?
+  departmentId    String?   @db.ObjectId
+  employeeDept    Department? @relation("DepartmentStaff", fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  supervisorId    String?   @db.ObjectId
+  employmentType  String?   // FULL_TIME, PART_TIME, CONTRACT, INTERN
+  contractStart   DateTime?
+  contractEnd     DateTime?
+  salaryGrade     String?
+  bankName        String?
+  bankAccountNo   String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  emergencyContactRelation String?
+  skills          String    @default("[]") // JSON array of strings
+  certifications  String    @default("[]") // JSON array of { name, issuer, date, fileUrl }
+  languages       String    @default("[]") // JSON array of strings
+  education       String    @default("[]") // JSON array of { degree, institution, year }
+  experience      String    @default("[]") // JSON array of { title, company, from, to }
+  isActive        Boolean   @default(true)
+  deactivatedAt   DateTime?
+  roleTitle       String?   // Granular display title, e.g. "Cyber Security Manager" (does not affect access control — see `role`)
+
+  promotionHistory     PromotionHistory[]     @relation("PromotionEmployee")
+  disciplinaryRecords  DisciplinaryRecord[]   @relation("DisciplinaryEmployee")
+  employeeNotes        EmployeeNote[]         @relation("NotedEmployee")
+  assetAssignments     AssetAssignment[]      @relation("AssignedAsset")
+  managedDepartments   Department[]           @relation("DepartmentManager")
+
   accounts      Account[]
   sessions      Session[]
   tickets       SupportTicket[]   @relation("TicketAuthor")
@@ -351,12 +380,50 @@ model Project {
   completedAt    DateTime?
   budget         Float?
   deliverables   String    @default("[]") // JSON array of { name, url, uploadedAt }
+
+  // ─── Enterprise Project Management (Phase 3) ────────────
+  departmentId   String?   @db.ObjectId
+  progress       Int       @default(0) // 0-100
+  priority       String    @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+
+  milestones     ProjectMilestone[]
+  riskItems      RiskItem[]
+
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
   @@index([clientId])
   @@index([assignedToId])
   @@index([status])
+  @@index([departmentId])
+}
+
+model ProjectMilestone {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  projectId   String    @db.ObjectId
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  dueDate     DateTime?
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  @@index([projectId])
+}
+
+model RiskItem {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  projectId   String   @db.ObjectId
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  description String
+  impact      String   @default("MEDIUM") // LOW, MEDIUM, HIGH
+  likelihood  String   @default("MEDIUM") // LOW, MEDIUM, HIGH
+  mitigation  String?
+  status      String   @default("OPEN") // OPEN, MITIGATED, CLOSED
+  createdAt   DateTime @default(now())
+
+  @@index([projectId])
 }
 
 model Invoice {
@@ -716,4 +783,128 @@ model Event {
   registrationUrl String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// ─── Department Management (Phase 3) ─────────────────────────
+
+model Department {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique
+  description String?
+  managerId   String?  @db.ObjectId
+  manager     User?    @relation("DepartmentManager", fields: [managerId], references: [id])
+  budget      Float?
+  staff       User[]   @relation("DepartmentStaff")
+  documents   String   @default("[]") // JSON array of { name, url, uploadedAt }
+  kpis        String   @default("[]") // JSON array of { label, target, actual }
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([managerId])
+}
+
+// ─── Employee Management support models (Phase 3) ────────────
+
+model PromotionHistory {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId   String   @db.ObjectId
+  employee     User     @relation("PromotionEmployee", fields: [employeeId], references: [id])
+  fromTitle    String?
+  toTitle      String
+  fromGrade    String?
+  toGrade      String?
+  effectiveDate DateTime
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  @@index([employeeId])
+}
+
+model DisciplinaryRecord {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId  String   @db.ObjectId
+  employee    User     @relation("DisciplinaryEmployee", fields: [employeeId], references: [id])
+  type        String   // VERBAL_WARNING, WRITTEN_WARNING, SUSPENSION, TERMINATION, OTHER
+  description String
+  actionTaken String?
+  issuedById  String?  @db.ObjectId
+  issuedDate  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@index([employeeId])
+}
+
+model EmployeeNote {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId String   @db.ObjectId
+  employee   User     @relation("NotedEmployee", fields: [employeeId], references: [id])
+  authorId   String?  @db.ObjectId
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([employeeId])
+}
+
+// ─── Company Assets (Phase 3) ─────────────────────────────────
+
+model Asset {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  category      String   // LAPTOP, SERVER, ROUTER, SWITCH, PHONE, VEHICLE, LICENSE, SOFTWARE, PRINTER, OTHER
+  serialNumber  String?  @unique
+  purchaseDate  DateTime?
+  warrantyUntil DateTime?
+  status        String   @default("AVAILABLE") // AVAILABLE, ASSIGNED, MAINTENANCE, RETIRED
+  notes         String?
+  assignments   AssetAssignment[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([category])
+  @@index([status])
+}
+
+model AssetAssignment {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  assetId      String    @db.ObjectId
+  asset        Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  userId       String    @db.ObjectId
+  user         User      @relation("AssignedAsset", fields: [userId], references: [id])
+  assignedDate DateTime  @default(now())
+  returnedDate DateTime?
+  notes        String?
+
+  @@index([assetId])
+  @@index([userId])
+}
+
+// ─── RBAC Reference (Phase 3) ──────────────────────────────────
+// NOTE: These are granular job-title roles used for display and permission
+// documentation. Actual route-level access control continues to use the
+// existing `User.role` enum (CLIENT, EMPLOYEE, EDITOR, ADMIN, SUPER_ADMIN)
+// to avoid any risk of regressions in existing authorization logic.
+
+model Role {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique // e.g. "Cyber Security Manager"
+  baseAccess  String   @default("EMPLOYEE") // maps to User.role: CLIENT, EMPLOYEE, EDITOR, ADMIN, SUPER_ADMIN
+  permissions String   @default("[]") // JSON array of permission strings, e.g. ["projects:read", "projects:write"]
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Company Settings (Phase 3) ────────────────────────────────
+
+model CompanySettings {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyName    String   @default("NIFTECH Digital Solutions")
+  logoUrl        String?
+  primaryColor   String   @default("#0ea5e9")
+  supportEmail   String?
+  workingHours   String   @default("{}") // JSON { mon: "09:00-17:00", ... }
+  currency       String   @default("USD")
+  taxRate        Float    @default(0)
+  leavePolicies  String   @default("[]") // JSON array of { type, defaultDays }
+  updatedAt      DateTime @updatedAt
 }

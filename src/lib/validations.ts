@@ -178,6 +178,107 @@ export const crmTaskSchema = z.object({
   relatedId: z.string().optional().or(z.literal("")),
 });
 
+// ─── Department Schema ─────────────────────────────────
+
+export const departmentSchema = z.object({
+  name: z.string().min(2, "Department name must be at least 2 characters"),
+  description: z.string().optional(),
+  managerId: z.string().optional().or(z.literal("")),
+  budget: z.coerce.number().min(0).optional(),
+});
+
+// ─── Asset Schema ───────────────────────────────────────
+
+export const assetSchema = z.object({
+  name: z.string().min(2, "Asset name must be at least 2 characters"),
+  category: z.enum(["LAPTOP", "SERVER", "ROUTER", "SWITCH", "PHONE", "VEHICLE", "LICENSE", "SOFTWARE", "PRINTER", "OTHER"]),
+  serialNumber: z.string().optional().or(z.literal("")),
+  purchaseDate: z.string().optional().or(z.literal("")),
+  warrantyUntil: z.string().optional().or(z.literal("")),
+  status: z.enum(["AVAILABLE", "ASSIGNED", "MAINTENANCE", "RETIRED"]).default("AVAILABLE"),
+  notes: z.string().optional(),
+});
+
+export const assetAssignSchema = z.object({
+  userId: z.string().min(1, "Employee is required"),
+  notes: z.string().optional(),
+});
+
+// ─── Employee Management Schemas ───────────────────────
+
+export const employeeProfileSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").optional(),
+  jobTitle: z.string().optional(),
+  employeeId: z.string().optional().or(z.literal("")),
+  departmentId: z.string().optional().or(z.literal("")),
+  supervisorId: z.string().optional().or(z.literal("")),
+  employmentType: z.enum(["FULL_TIME", "PART_TIME", "CONTRACT", "INTERN"]).optional(),
+  contractStart: z.string().optional().or(z.literal("")),
+  contractEnd: z.string().optional().or(z.literal("")),
+  salaryGrade: z.string().optional(),
+  bankName: z.string().optional(),
+  bankAccountNo: z.string().optional(),
+  emergencyContactName: z.string().optional(),
+  emergencyContactPhone: z.string().optional(),
+  emergencyContactRelation: z.string().optional(),
+  skills: z.array(z.string()).optional(),
+  languages: z.array(z.string()).optional(),
+  hireDate: z.string().optional().or(z.literal("")),
+  photoUrl: z.string().optional().or(z.literal("")),
+});
+
+export const promotionSchema = z.object({
+  fromTitle: z.string().optional(),
+  toTitle: z.string().min(1, "New title is required"),
+  fromGrade: z.string().optional(),
+  toGrade: z.string().optional(),
+  effectiveDate: z.string().min(1, "Effective date is required"),
+  notes: z.string().optional(),
+});
+
+export const disciplinarySchema = z.object({
+  type: z.enum(["VERBAL_WARNING", "WRITTEN_WARNING", "SUSPENSION", "TERMINATION", "OTHER"]),
+  description: z.string().min(2, "Description is required"),
+  actionTaken: z.string().optional(),
+  issuedDate: z.string().optional().or(z.literal("")),
+});
+
+export const employeeNoteSchema = z.object({
+  content: z.string().min(1, "Note content is required"),
+});
+
+export const transferDepartmentSchema = z.object({
+  departmentId: z.string().min(1, "Department is required"),
+});
+
+// ─── Project Management Schemas ────────────────────────
+
+export const projectSchema = z.object({
+  name: z.string().min(2, "Project name must be at least 2 characters"),
+  description: z.string().optional(),
+  status: z.enum(["PLANNING", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CANCELLED"]).default("PLANNING"),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]).default("MEDIUM"),
+  clientId: z.string().min(1, "Client is required"),
+  assignedToId: z.string().optional().or(z.literal("")),
+  departmentId: z.string().optional().or(z.literal("")),
+  startDate: z.string().optional().or(z.literal("")),
+  dueDate: z.string().optional().or(z.literal("")),
+  budget: z.coerce.number().min(0).optional(),
+  progress: z.coerce.number().min(0).max(100).optional(),
+});
+
+export const milestoneSchema = z.object({
+  title: z.string().min(2, "Milestone title must be at least 2 characters"),
+  dueDate: z.string().optional().or(z.literal("")),
+});
+
+export const riskItemSchema = z.object({
+  description: z.string().min(2, "Description is required"),
+  impact: z.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
+  likelihood: z.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
+  mitigation: z.string().optional(),
+});
+
 // ─── Types ──────────────────────────────────────────────────
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
@@ -195,3 +296,14 @@ export type CompanyFormData = z.infer<typeof companySchema>;
 export type LeadFormData = z.infer<typeof leadSchema>;
 export type OpportunityFormData = z.infer<typeof opportunitySchema>;
 export type CrmTaskFormData = z.infer<typeof crmTaskSchema>;
+export type DepartmentFormData = z.infer<typeof departmentSchema>;
+export type AssetFormData = z.infer<typeof assetSchema>;
+export type AssetAssignFormData = z.infer<typeof assetAssignSchema>;
+export type EmployeeProfileFormData = z.infer<typeof employeeProfileSchema>;
+export type PromotionFormData = z.infer<typeof promotionSchema>;
+export type DisciplinaryFormData = z.infer<typeof disciplinarySchema>;
+export type EmployeeNoteFormData = z.infer<typeof employeeNoteSchema>;
+export type TransferDepartmentFormData = z.infer<typeof transferDepartmentSchema>;
+export type ProjectFormData = z.infer<typeof projectSchema>;
+export type MilestoneFormData = z.infer<typeof milestoneSchema>;
+export type RiskItemFormData = z.infer<typeof riskItemSchema>;
