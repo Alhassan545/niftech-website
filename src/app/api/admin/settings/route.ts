@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/permissions";
 import { z } from "zod";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getClientIp } from "@/lib/rate-limit";
@@ -23,15 +23,15 @@ async function getOrCreateSettings() {
   return prisma.companySettings.create({ data: {} });
 }
 
-export async function GET() {
-  const { error } = await requireAdmin();
+export async function GET(req: Request) {
+  const { error } = await requirePermission("settings.read", req);
   if (error) return error;
   const settings = await getOrCreateSettings();
   return NextResponse.json(settings);
 }
 
 export async function PUT(req: Request) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requirePermission("settings.write", req);
   if (error) return error;
 
   const body = await req.json();

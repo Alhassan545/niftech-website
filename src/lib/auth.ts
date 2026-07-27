@@ -4,6 +4,7 @@ import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit-log";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
@@ -21,9 +22,17 @@ export const authOptions: NextAuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) {
           throw new Error("Email and password are required");
+        }
+
+        // Brute-force protection: limit login attempts per email+IP.
+        const forwardedFor = req?.headers?.["x-forwarded-for"];
+        const ip = (Array.isArray(forwardedFor) ? forwardedFor[0] : forwardedFor)?.split(",")[0]?.trim() || "unknown";
+        const { success } = rateLimit(`login:${credentials.email}:${ip}`, 10, 5 * 60_000);
+        if (!success) {
+          throw new Error("Too many login attempts. Please try again in a few minutes.");
         }
 
         const user = await prisma.user.findUnique({
@@ -41,6 +50,16 @@ export const authOptions: NextAuthOptions = {
 
         if (!isValid) {
           throw new Error("Invalid email or password");
+        }
+
+        if (user.isActive === false) {
+          await recordAuditLog({
+            actorId: user.id,
+            action: "LOGIN_BLOCKED_DEACTIVATED",
+            entity: "User",
+            entityId: user.id,
+          });
+          throw new Error("This account has been deactivated. Contact your administrator.");
         }
 
         return {

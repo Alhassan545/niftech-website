@@ -878,11 +878,15 @@ model AssetAssignment {
   @@index([userId])
 }
 
-// ─── RBAC Reference (Phase 3) ──────────────────────────────────
-// NOTE: These are granular job-title roles used for display and permission
-// documentation. Actual route-level access control continues to use the
-// existing `User.role` enum (CLIENT, EMPLOYEE, EDITOR, ADMIN, SUPER_ADMIN)
-// to avoid any risk of regressions in existing authorization logic.
+// ─── RBAC Reference (Phase 3 Stabilization) ─────────────────────
+// `User.role` holds the enforceable access-control role (see
+// src/lib/role-groups.ts for the full list: CLIENT, INTERN, EMPLOYEE,
+// EDITOR, PROJECT_MANAGER, FINANCE_MANAGER, HR_MANAGER, ADMIN, SUPER_ADMIN).
+// Server-side permission checks live in src/lib/permissions.ts
+// (requirePermission / hasPermission / canAccessDepartmentResource) and are
+// the single source of truth — deny-by-default. The `Role` model below is a
+// separate, optional reference layer for custom job-title display names
+// (e.g. "Cyber Security Manager") and does NOT itself grant access.
 
 model Role {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId

@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/permissions";
 import { departmentSchema } from "@/lib/validations";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const { error } = await requireAdmin();
+export async function GET(req: Request) {
+  const { error } = await requirePermission("departments.read", req);
   if (error) return error;
 
   const departments = await prisma.department.findMany({
@@ -22,7 +22,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requirePermission("departments.write", req);
   if (error) return error;
 
   const body = await req.json();

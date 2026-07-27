@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/permissions";
 import { toCsv, csvResponseHeaders } from "@/lib/csv";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
@@ -109,7 +109,7 @@ const REPORTS: Record<string, { label: string; columns: { key: string; label: st
 };
 
 export async function GET(req: Request) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requirePermission("reports.read", req);
   if (error) return error;
 
   const actorId = (session?.user as { id?: string } | undefined)?.id || getClientIp(req);

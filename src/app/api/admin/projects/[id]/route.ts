@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission, canAccessDepartmentResource } from "@/lib/permissions";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
-  const { error } = await requireAdmin();
+export async function GET(req: Request, { params }: { params: { id: string } }) {
+  const { error } = await requirePermission("projects.read", req);
   if (error) return error;
 
   const project = await prisma.project.findUnique({
@@ -26,8 +26,19 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 }
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requirePermission("projects.read", req);
   if (error) return error;
+
+  const user = session!.user as { id: string; role?: string };
+  const existing = await prisma.project.findUnique({ where: { id: params.id }, select: { departmentId: true, assignedToId: true } });
+  if (!existing) {
+    return NextResponse.json({ error: "Project not found." }, { status: 404 });
+  }
+  const actor = await prisma.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
+  if (!canAccessDepartmentResource({ id: user.id, role: user.role, departmentId: actor?.departmentId }, existing, "projects.manage")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const data = await req.json();
   const allowed: Record<string, unknown> = {};
   for (const key of ["name", "description", "status", "priority", "assignedToId", "departmentId", "budget"]) {
@@ -53,7 +64,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 }
 
 export async function DELETE(req: Request, { params }: { params: { id: string } }) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requirePermission("projects.manage", req);
   if (error) return error;
   await prisma.$transaction([
     prisma.projectMilestone.deleteMany({ where: { projectId: params.id } }),

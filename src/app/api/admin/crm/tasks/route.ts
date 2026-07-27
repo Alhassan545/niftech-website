@@ -1,21 +1,21 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/permissions";
 import { crmTaskSchema } from "@/lib/validations";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const { error } = await requireAdmin();
+export async function GET(req: Request) {
+  const { error } = await requirePermission("tasks.read", req);
   if (error) return error;
   const tasks = await prisma.crmTask.findMany({ orderBy: { createdAt: "desc" } });
   return NextResponse.json(tasks);
 }
 
 export async function POST(req: Request) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requirePermission("tasks.write", req);
   if (error) return error;
 
   const body = await req.json();

@@ -1,5 +1,6 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
+import { ADMIN_PANEL_ROLES, EMPLOYEE_PORTAL_ROLES } from "@/lib/role-groups";
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -34,9 +35,11 @@ export default withAuth(
       return NextResponse.json({ error: "Cross-origin request blocked." }, { status: 403 });
     }
 
-    // Admin routes: require SUPER_ADMIN, ADMIN, or EDITOR role
+    // Admin routes: page-level gate only. Fine-grained per-module authorization
+    // (which admin pages/APIs a given role may actually use) is enforced
+    // server-side via requirePermission() in each API route — see src/lib/permissions.ts.
     if (pathname.startsWith("/admin")) {
-      if (token?.role !== "SUPER_ADMIN" && token?.role !== "ADMIN" && token?.role !== "EDITOR") {
+      if (!(ADMIN_PANEL_ROLES as string[]).includes((token?.role as string) || "")) {
         return NextResponse.redirect(new URL("/auth/login?error=unauthorized", req.url));
       }
     }
@@ -48,9 +51,9 @@ export default withAuth(
       }
     }
 
-    // Employee portal routes: require EMPLOYEE, ADMIN, or SUPER_ADMIN role
+    // Employee portal routes: require EMPLOYEE, INTERN, or any admin/management role
     if (pathname.startsWith("/employee")) {
-      if (!["EMPLOYEE", "ADMIN", "SUPER_ADMIN"].includes((token?.role as string) || "")) {
+      if (!(EMPLOYEE_PORTAL_ROLES as string[]).includes((token?.role as string) || "")) {
         return NextResponse.redirect(new URL("/auth/login?error=unauthorized", req.url));
       }
     }

@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission, hasPermission } from "@/lib/permissions";
 import { employeeProfileSchema } from "@/lib/validations";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
-  const { error } = await requireAdmin();
+export async function GET(req: Request, { params }: { params: { id: string } }) {
+  const { error } = await requirePermission("employees.read", req);
   if (error) return error;
 
   const employee = await prisma.user.findUnique({
@@ -35,10 +35,19 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 }
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requirePermission("employees.write", req);
   if (error) return error;
 
   const body = await req.json();
+
+  // Deactivate/reactivate is a higher-privilege "manage" action.
+  if (typeof body.isActive === "boolean") {
+    const role = (session?.user as { role?: string } | undefined)?.role;
+    if (!hasPermission(role, "employees.manage")) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+  }
+
   const result = employeeProfileSchema.safeParse(body);
   if (!result.success) {
     return NextResponse.json({ error: result.error.errors[0]?.message || "Invalid input." }, { status: 400 });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requirePermission } from "@/lib/permissions";
 import { assetAssignSchema } from "@/lib/validations";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getClientIp } from "@/lib/rate-limit";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 // Assign the asset to an employee.
 export async function POST(req: Request, { params }: { params: { id: string } }) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requirePermission("assets.write", req);
   if (error) return error;
 
   const body = await req.json();
@@ -47,7 +47,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 
 // Return the currently assigned asset.
 export async function DELETE(req: Request, { params }: { params: { id: string } }) {
-  const { error, session } = await requireAdmin();
+  const { error, session } = await requirePermission("assets.write", req);
   if (error) return error;
 
   const activeAssignment = await prisma.assetAssignment.findFirst({
