@@ -25,6 +25,28 @@
     --ring: 221 83% 53%;
     --radius: 0.5rem;
   }
+
+  .dark {
+    --background: 222 47% 6%;
+    --foreground: 210 40% 98%;
+    --card: 222 40% 9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 40% 9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 189 94% 43%;
+    --primary-foreground: 222 47% 6%;
+    --secondary: 222 33% 14%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 33% 14%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 222 33% 16%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 63% 40%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 222 33% 18%;
+    --input: 222 33% 18%;
+    --ring: 189 94% 43%;
+  }
 }
 
 @layer base {
@@ -49,16 +71,16 @@
 
 @layer components {
   .premium-card {
-    @apply relative rounded-2xl border border-gray-100 bg-white p-6 md:p-8 transition-all duration-300;
-    @apply hover:border-gray-200 hover:shadow-xl hover:shadow-navy-900/5 hover:-translate-y-0.5;
+    @apply relative rounded-2xl border border-gray-100 dark:border-white/10 bg-white dark:bg-navy-900/60 p-6 md:p-8 transition-all duration-300;
+    @apply hover:border-gray-200 dark:hover:border-cyber-500/30 hover:shadow-xl hover:shadow-navy-900/5 hover:-translate-y-0.5;
   }
   .premium-card-dark {
     @apply relative rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 md:p-8 transition-all duration-300;
     @apply hover:border-cyber-500/30 hover:bg-white/10;
   }
   .input-field {
-    @apply w-full px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50/50 text-sm text-navy-900 placeholder:text-gray-400 outline-none transition-all duration-200;
-    @apply focus:border-cyber-500 focus:ring-4 focus:ring-cyber-500/10 focus:shadow-sm focus:bg-white;
+    @apply w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/5 text-sm text-navy-900 dark:text-white placeholder:text-gray-400 outline-none transition-all duration-200;
+    @apply focus:border-cyber-500 focus:ring-4 focus:ring-cyber-500/10 focus:shadow-sm focus:bg-white dark:focus:bg-white/10;
   }
   .input-field-error {
     @apply border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-red-500/15;
@@ -67,7 +89,7 @@
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium;
   }
   .badge-primary {
-    @apply bg-cyber-50 text-cyber-700 border border-cyber-100;
+    @apply bg-cyber-50 dark:bg-cyber-500/10 text-cyber-700 dark:text-cyber-400 border border-cyber-100 dark:border-cyber-500/20;
   }
   .badge-dark {
     @apply bg-white/10 backdrop-blur-sm border border-white/20 text-cyber-300;
@@ -80,11 +102,11 @@
     @apply w-12 h-1 rounded-full bg-gradient-to-r from-cyber-500 to-blue-600;
   }
   .enterprise-card {
-    @apply relative rounded-2xl border border-gray-100 bg-white transition-all duration-300;
-    @apply hover:border-gray-200 hover:shadow-2xl hover:-translate-y-1;
+    @apply relative rounded-2xl border border-gray-100 dark:border-white/10 bg-white dark:bg-navy-900/60 transition-all duration-300;
+    @apply hover:border-gray-200 dark:hover:border-cyber-500/30 hover:shadow-2xl hover:-translate-y-1;
   }
   .enterprise-label {
-    @apply text-[11px] font-bold uppercase tracking-[0.15em] text-gray-400;
+    @apply text-[11px] font-bold uppercase tracking-[0.15em] text-gray-400 dark:text-gray-500;
   }
 }
 

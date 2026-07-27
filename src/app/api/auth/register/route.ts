@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/validations";
+import { rateLimitGuard } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
+  const limited = rateLimitGuard(req, "register", 5, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);

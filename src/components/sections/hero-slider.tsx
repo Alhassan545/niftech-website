@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { heroSlides } from "@/data/hero-slides";
 
 export function HeroSlider() {
@@ -141,7 +142,9 @@ export function HeroSlider() {
               { value: "24/7", label: "Security Monitoring" },
             ].map((stat) => (
               <div key={stat.label}>
-                <p className="text-2xl lg:text-3xl font-bold text-white tracking-tight">{stat.value}</p>
+                <p className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
+                  <AnimatedCounter value={stat.value} />
+                </p>
                 <p className="text-[11px] text-gray-400 mt-1 tracking-wide uppercase">{stat.label}</p>
               </div>
             ))}

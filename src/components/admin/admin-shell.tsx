@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
+import { GlobalSearch } from "@/components/admin/global-search";
 import {
   Shield,
   LayoutDashboard,
@@ -21,11 +22,24 @@ import {
   Home,
   AlertTriangle,
   ClipboardList,
+  Building2,
+  BarChart3,
+  Building,
+  Laptop,
+  Kanban,
+  FileBarChart,
+  ShieldCheck,
+  Settings,
 } from "lucide-react";
 
 const sidebarLinks = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Executive Dashboard", href: "/admin/executive", icon: BarChart3 },
+  { label: "Departments", href: "/admin/departments", icon: Building },
+  { label: "Projects", href: "/admin/projects", icon: Kanban },
+  { label: "Company Assets", href: "/admin/assets", icon: Laptop },
   { label: "Blog Posts", href: "/admin/blog", icon: FileText },
+  { label: "CRM", href: "/admin/crm", icon: Building2 },
   { label: "Consultations", href: "/admin/consultations", icon: Calendar },
   { label: "Contact Messages", href: "/admin/contacts", icon: MessageSquare },
   { label: "Quote Requests", href: "/admin/quotes", icon: ClipboardList },
@@ -34,6 +48,9 @@ const sidebarLinks = [
   { label: "Newsletter", href: "/admin/newsletter", icon: Mail },
   { label: "Applications", href: "/admin/applications", icon: Briefcase },
   { label: "Users", href: "/admin/users", icon: Users },
+  { label: "Reports", href: "/admin/reports", icon: FileBarChart },
+  { label: "Role Management", href: "/admin/roles", icon: ShieldCheck },
+  { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -121,6 +138,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       {/* Main */}
       <main className="lg:ml-64 pt-14 lg:pt-0 min-h-screen">
+        <div className="hidden lg:flex items-center justify-end px-8 py-3 border-b border-gray-100 bg-white">
+          <GlobalSearch />
+        </div>
         <div className="p-4 md:p-6 lg:p-8">{children}</div>
       </main>
     </div>

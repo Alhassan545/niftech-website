@@ -1,0 +1,43 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requirePermission, canAccessDepartmentResource } from "@/lib/permissions";
+import { riskItemSchema } from "@/lib/validations";
+import { recordAuditLog } from "@/lib/audit-log";
+import { getClientIp } from "@/lib/rate-limit";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(req: Request, { params }: { params: { id: string } }) {
+  const { error, session } = await requirePermission("projects.read", req);
+  if (error) return error;
+
+  const user = session!.user as { id: string; role?: string };
+  const project = await prisma.project.findUnique({ where: { id: params.id }, select: { departmentId: true, assignedToId: true } });
+  if (!project) {
+    return NextResponse.json({ error: "Project not found." }, { status: 404 });
+  }
+  const actor = await prisma.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
+  if (!canAccessDepartmentResource({ id: user.id, role: user.role, departmentId: actor?.departmentId }, project, "projects.manage")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const body = await req.json();
+  const result = riskItemSchema.safeParse(body);
+  if (!result.success) {
+    return NextResponse.json({ error: result.error.errors[0]?.message || "Invalid input." }, { status: 400 });
+  }
+
+  const risk = await prisma.riskItem.create({
+    data: { projectId: params.id, ...result.data },
+  });
+
+  await recordAuditLog({
+    actorId: (session?.user as { id?: string } | undefined)?.id,
+    action: "RISK_ITEM_CREATED",
+    entity: "Project",
+    entityId: params.id,
+    ipAddress: getClientIp(req),
+  });
+
+  return NextResponse.json({ success: true, risk }, { status: 201 });
+}

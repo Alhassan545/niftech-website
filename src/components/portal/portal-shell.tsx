@@ -15,12 +15,16 @@ import {
   LogOut,
   Home,
   FileText,
+  Briefcase,
+  Receipt,
 } from "lucide-react";
 
 const sidebarLinks = [
   { label: "Dashboard", href: "/portal", icon: LayoutDashboard },
+  { label: "Projects", href: "/portal/projects", icon: Briefcase },
   { label: "My Tickets", href: "/portal/tickets", icon: Ticket },
   { label: "Consultations", href: "/portal/consultations", icon: Calendar },
+  { label: "Invoices", href: "/portal/invoices", icon: Receipt },
   { label: "Documents", href: "/portal/documents", icon: FileText },
   { label: "Profile", href: "/portal/profile", icon: User },
 ];

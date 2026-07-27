@@ -69,6 +69,10 @@ import {
   Clock,
   Activity,
   User,
+  FlaskConical,
+  Microscope,
+  Atom,
+  BrainCircuit,
   type LucideIcon,
 } from "lucide-react";
 
@@ -143,6 +147,10 @@ const iconMap: Record<string, LucideIcon> = {
   Clock,
   Activity,
   User,
+  FlaskConical,
+  Microscope,
+  Atom,
+  BrainCircuit,
 };
 
 export function getIcon(name: string): LucideIcon {

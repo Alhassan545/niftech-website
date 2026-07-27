@@ -26,6 +26,7 @@ const footerLinks = {
     { label: "Hosting Solutions", href: "/hosting" },
     { label: "Domain & Email", href: "/domain-email" },
     { label: "Managed IT", href: "/managed-it" },
+    { label: "Research & Development", href: "/services/category/research-and-development" },
     { label: "Enterprise Solutions", href: "/enterprise-solutions" },
     { label: "Digital Infrastructure", href: "/infrastructure" },
   ],
