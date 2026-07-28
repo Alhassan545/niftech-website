@@ -46,3 +46,7 @@ prisma/*.db
 
 .vercel
 .env*
+
+# build outputs / logs
+/dist
+*.log
