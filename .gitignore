@@ -43,3 +43,6 @@ prisma/*.db
 .vscode/
 *.swp
 *.swo
+
+.vercel
+.env*
