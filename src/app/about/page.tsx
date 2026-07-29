@@ -487,10 +487,11 @@ export default function AboutPage() {
                 <div className="relative h-72 bg-gradient-to-br from-navy-100 to-cyber-50 overflow-hidden">
                   <Image
                     src={member.image}
-                    alt={member.name}
+                    alt={member.imageAlt || member.name}
                     width={600}
                     height={500}
-                    className="w-full h-full object-cover object-[center_30%]"
+                    style={{ objectPosition: member.imagePosition || "center 30%" }}
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="p-6">

@@ -24,7 +24,7 @@ export const faqs: FAQ[] = [
     id: "3",
     question: "How do I request a consultation with NIFTECH?",
     answer:
-      "You can request a consultation through our website's consultation form, by emailing us at alhassankoroma54@gmail.com, or by calling our office during business hours. We also offer WhatsApp support for quick inquiries. Initial consultations are free and carry no obligation.",
+      "You can request a consultation through our website's consultation form, by emailing us at info@niftechsl.com, or by calling our office during business hours. We also offer WhatsApp support for quick inquiries. Initial consultations are free and carry no obligation.",
     category: "Consultation",
   },
   {

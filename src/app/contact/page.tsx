@@ -6,6 +6,7 @@ import { Mail, Phone, MapPin, Clock, MessageSquare, Shield, Send, CheckCircle2 }
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { FormStatus, SubmitButton, type FormState } from "@/components/ui/form-status";
+import { ContactCard } from "@/components/ui/contact-card";
 
 const categories = [
   "Cybersecurity Services",
@@ -128,6 +129,8 @@ export default function ContactPage() {
             </div>
 
             <div className="space-y-6">
+              <ContactCard />
+
               <div className="p-6 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-800 text-white">
                 <Shield className="w-8 h-8 text-cyber-400 mb-4" />
                 <h3 className="text-lg font-bold mb-4">Contact Information</h3>
@@ -136,7 +139,7 @@ export default function ContactPage() {
                     <Mail className="w-5 h-5 text-cyber-400 mt-0.5 shrink-0" />
                     <div>
                       <p className="text-sm font-medium">Email</p>
-                      <p className="text-sm text-gray-300">alhassankoroma54@gmail.com</p>
+                      <a href="mailto:info@niftechsl.com" className="text-sm text-gray-300 hover:text-cyber-400 transition-colors">info@niftechsl.com</a>
                     </div>
                   </li>
                   <li className="flex items-start gap-3">

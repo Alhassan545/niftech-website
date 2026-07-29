@@ -103,10 +103,11 @@ export default function TeamPage() {
                       {member.image ? (
                         <Image
                           src={member.image}
-                          alt={member.name}
+                          alt={member.imageAlt || member.name}
                           width={400}
                           height={500}
-                          className="w-full h-full object-cover object-[center_30%] group-hover:scale-105 transition-transform duration-500"
+                          style={{ objectPosition: member.imagePosition || "center 30%" }}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
                         <div className="flex flex-col items-center gap-3">

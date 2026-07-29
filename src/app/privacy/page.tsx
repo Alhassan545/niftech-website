@@ -119,7 +119,7 @@ export default function PrivacyPolicyPage() {
                 <li><strong>Portability:</strong> Request your data in a structured, machine-readable format.</li>
               </ul>
               <p className="text-gray-600 leading-relaxed mt-3">
-                To exercise any of these rights, please contact us at <strong>alhassankoroma54@gmail.com</strong>.
+                To exercise any of these rights, please contact us at <strong>info@niftechsl.com</strong>.
               </p>
             </div>
 
@@ -167,7 +167,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <div className="mt-4 p-6 rounded-xl bg-gray-50 border border-gray-100">
                 <p className="font-semibold text-navy-900">NIFTECH Cyber Security Firm</p>
-                <p className="text-gray-600 text-sm mt-1">Email: alhassankoroma54@gmail.com</p>
+                <p className="text-gray-600 text-sm mt-1">Email: info@niftechsl.com</p>
                 <p className="text-gray-600 text-sm">Phone: +232 76 646 665</p>
                 <p className="text-gray-600 text-sm">Location: Freetown, Sierra Leone</p>
               </div>

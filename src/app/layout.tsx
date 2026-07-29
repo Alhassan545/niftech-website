@@ -68,8 +68,8 @@ const jsonLd = {
       "@type": "Organization",
       "@id": "https://niftech-website.vercel.app/#organization",
       name: "NIFTECH Digital Infrastructure",
-      url: "https://niftech-website.vercel.app",
-      logo: "https://niftech-website.vercel.app/images/logo.png",
+      url: "https://www.niftechsl.com",
+      logo: "https://niftech-website.vercel.app/images/company-logo.png",
       description:
         "Cybersecurity, cloud infrastructure, hosting, enterprise systems, digital commerce platforms, and technology solutions powering businesses and institutions across Africa.",
       address: {
@@ -81,7 +81,7 @@ const jsonLd = {
         "@type": "ContactPoint",
         telephone: "+232-76-646-665",
         contactType: "customer service",
-        email: "alhassankoroma54@gmail.com",
+        email: "info@niftechsl.com",
         availableLanguage: ["English"],
       },
       founder: {

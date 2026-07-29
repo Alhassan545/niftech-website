@@ -6,6 +6,8 @@ export interface TeamMember {
   bio: string;
   skills: string[];
   image: string;
+  imageAlt?: string;
+  imagePosition?: string;
   linkedin?: string;
   email?: string;
 }
@@ -72,7 +74,9 @@ export const teamMembers: TeamMember[] = [
       "Systems Engineering",
       "Product Development",
     ],
-    image: "/images/engr-dominic.jpg",
+    image: "/images/domi.jpg",
+    imageAlt: "Engr. Dominic, Digital Transformation Leader, Software Engineer and GovTech Specialist",
+    imagePosition: "center 15%",
   },
   {
     id: "alpha-mamoud-jalloh",

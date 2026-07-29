@@ -178,7 +178,7 @@ export default function EmergencyPage() {
             <div>
               <Mail className="w-8 h-8 text-cyber-400 mx-auto mb-3" />
               <h3 className="text-lg font-bold text-white mb-1">Direct Contact</h3>
-              <p className="text-sm text-gray-400">Email alhassankoroma54@gmail.com or call +232 76 646 665 for immediate help.</p>
+              <p className="text-sm text-gray-400">Email info@niftechsl.com or call +232 76 646 665 for immediate help.</p>
             </div>
           </div>
         </div>

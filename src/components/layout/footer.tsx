@@ -79,18 +79,14 @@ export function Footer() {
           {/* Brand */}
           <div className="lg:col-span-4">
             <Link href="/" className="flex items-center gap-3 mb-6">
-              <Image
-                src="/images/logo.png"
-                alt="NIFTECH Logo"
-                width={44}
-                height={44}
-                className="w-11 h-11 object-contain"
-              />
-              <div>
-                <span className="text-lg font-bold text-white tracking-tight">NIFTECH</span>
-                <span className="block text-[10px] tracking-[0.15em] uppercase text-gold-500">
-                  Digital Infrastructure
-                </span>
+              <div className="rounded-lg bg-white px-3 py-2 shadow-sm inline-block">
+                <Image
+                  src="/images/company-logo.png"
+                  alt="NIFTECH Digital Infrastructure logo"
+                  width={150}
+                  height={60}
+                  className="h-9 w-auto object-contain"
+                />
               </div>
             </Link>
             <p className="text-gray-500 text-sm leading-relaxed mb-6 max-w-xs">
@@ -187,7 +183,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-gray-400">
             <span className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-gold-500/60" />
-              alhassankoroma54@gmail.com
+              <a href="mailto:info@niftechsl.com" className="hover:text-cyber-400 transition-colors">info@niftechsl.com</a>
             </span>
             <span className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-gold-500/60" />

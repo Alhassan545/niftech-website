@@ -155,28 +155,15 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
-            <Image
-              src="/images/logo.png"
-              alt="NIFTECH Logo"
-              width={40}
-              height={40}
-              className="w-10 h-10 object-contain transition-all duration-300 group-hover:scale-105"
-            />
-            <div className="flex flex-col">
-              <span
-                className={`text-lg font-bold leading-tight tracking-tight ${
-                  scrolled ? "text-navy-900 dark:text-white" : "text-white"
-                }`}
-              >
-                NIFTECH
-              </span>
-              <span
-                className={`text-[10px] font-medium leading-tight tracking-widest uppercase ${
-                  scrolled ? "text-gold-600 dark:text-gold-400" : "text-gold-400"
-                }`}
-              >
-                Digital Infrastructure
-              </span>
+            <div className="rounded-lg bg-white px-2.5 py-1.5 shadow-sm transition-all duration-300 group-hover:scale-105">
+              <Image
+                src="/images/company-logo.png"
+                alt="NIFTECH Digital Infrastructure logo"
+                width={130}
+                height={52}
+                className="h-8 lg:h-9 w-auto object-contain"
+                priority
+              />
             </div>
           </Link>
 

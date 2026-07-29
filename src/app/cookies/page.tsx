@@ -78,7 +78,7 @@ export default function CookieNoticePage() {
           <h2>Contact Us</h2>
           <p>
             If you have questions about our use of cookies, please contact us at{" "}
-            <a href="mailto:alhassankoroma54@gmail.com">alhassankoroma54@gmail.com</a> or visit our{" "}
+            <a href="mailto:info@niftechsl.com">info@niftechsl.com</a> or visit our{" "}
             <Link href="/contact">Contact page</Link>.
           </p>
 

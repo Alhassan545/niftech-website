@@ -7,7 +7,7 @@ function getResend() {
 }
 
 const FROM_EMAIL = process.env.EMAIL_FROM || "NIFTECH <onboarding@resend.dev>";
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "alhassankoroma@outlook.com";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "info@niftechsl.com";
 
 interface EmailPayload {
   subject: string;
@@ -35,7 +35,7 @@ function brandedWrapper(bodyHtml: string, footerNote?: string): string {
         <p style="color:#94a3b8;font-size:11px;margin:0;line-height:1.5;">
           NIFTECH Cyber Security Firm &bull; Freetown, Sierra Leone<br>
           <a href="https://niftech-website.vercel.app" style="color:#0ea5e9;text-decoration:none;">niftech-website.vercel.app</a>
-          &bull; <a href="mailto:alhassankoroma54@gmail.com" style="color:#0ea5e9;text-decoration:none;">alhassankoroma54@gmail.com</a>
+          &bull; <a href="mailto:info@niftechsl.com" style="color:#0ea5e9;text-decoration:none;">info@niftechsl.com</a>
           &bull; +232 76 646 665
         </p>
       </div>
