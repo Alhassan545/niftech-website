@@ -185,12 +185,12 @@ export default function AboutPage() {
               viewport={{ once: true }}
               className="relative"
             >
-              <div className="w-full h-80 lg:h-[450px] rounded-2xl overflow-hidden shadow-xl">
+              <div className="w-full aspect-[3/4] max-h-[550px] rounded-2xl overflow-hidden shadow-xl">
                 <Image
-                  src="/images/company.jpg"
-                  alt="NIFTECH Cyber Security Firm"
-                  width={800}
-                  height={600}
+                  src="/images/niftech-office.png"
+                  alt="NIFTECH Digital Solutions office building at 190G Wilkinson Road, Freetown"
+                  width={1086}
+                  height={1448}
                   className="w-full h-full object-cover"
                 />
               </div>

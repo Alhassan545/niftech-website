@@ -34,7 +34,7 @@ function brandedWrapper(bodyHtml: string, footerNote?: string): string {
         ${footerNote ? `<p style="color:#64748b;font-size:12px;margin:0 0 8px;">${footerNote}</p>` : ""}
         <p style="color:#94a3b8;font-size:11px;margin:0;line-height:1.5;">
           NIFTECH Cyber Security Firm &bull; Freetown, Sierra Leone<br>
-          <a href="https://niftech-website.vercel.app" style="color:#0ea5e9;text-decoration:none;">niftech-website.vercel.app</a>
+          <a href="https://www.niftechsl.com" style="color:#0ea5e9;text-decoration:none;">www.niftechsl.com</a>
           &bull; <a href="mailto:info@niftechsl.com" style="color:#0ea5e9;text-decoration:none;">info@niftechsl.com</a>
           &bull; +232 76 646 665
         </p>

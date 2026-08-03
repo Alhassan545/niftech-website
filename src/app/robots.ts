@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin/", "/portal/", "/auth/", "/api/"],
       },
     ],
-    sitemap: "https://niftech-website.vercel.app/sitemap.xml",
+    sitemap: "https://www.niftechsl.com/sitemap.xml",
   };
 }

@@ -171,7 +171,7 @@ export default function TermsOfServicePage() {
                 <p className="font-semibold text-navy-900">NIFTECH Cyber Security Firm</p>
                 <p className="text-gray-600 text-sm mt-1">Email: info@niftechsl.com</p>
                 <p className="text-gray-600 text-sm">Phone: +232 76 646 665</p>
-                <p className="text-gray-600 text-sm">Location: Freetown, Sierra Leone</p>
+                <p className="text-gray-600 text-sm">Location: 190G Wilkinson Road, Freetown, Sierra Leone</p>
               </div>
             </div>
           </div>

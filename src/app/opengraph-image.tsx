@@ -139,7 +139,7 @@ export default async function Image() {
               fontWeight: 600,
             }}
           >
-            niftech-website.vercel.app
+            www.niftechsl.com
           </div>
           <div
             style={{

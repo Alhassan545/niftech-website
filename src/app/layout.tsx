@@ -7,7 +7,7 @@ import { PublicLayout } from "@/components/layout/public-layout";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://niftech-website.vercel.app"),
+  metadataBase: new URL("https://www.niftechsl.com"),
   title: {
     default: "NIFTECH | Digital Infrastructure, Cybersecurity, Cloud & Enterprise Solutions",
     template: "%s | NIFTECH Digital Infrastructure",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://niftech-website.vercel.app",
+    url: "https://www.niftechsl.com",
     siteName: "NIFTECH Digital Infrastructure",
     title: "NIFTECH | Digital Infrastructure, Cybersecurity, Cloud & Enterprise Solutions",
     description:
@@ -66,14 +66,15 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://niftech-website.vercel.app/#organization",
+      "@id": "https://www.niftechsl.com/#organization",
       name: "NIFTECH Digital Infrastructure",
       url: "https://www.niftechsl.com",
-      logo: "https://niftech-website.vercel.app/images/company-logo.png",
+      logo: "https://www.niftechsl.com/images/company-logo.png",
       description:
         "Cybersecurity, cloud infrastructure, hosting, enterprise systems, digital commerce platforms, and technology solutions powering businesses and institutions across Africa.",
       address: {
         "@type": "PostalAddress",
+        streetAddress: "190G Wilkinson Road",
         addressLocality: "Freetown",
         addressCountry: "SL",
       },
@@ -98,11 +99,11 @@ const jsonLd = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://niftech-website.vercel.app/#website",
-      url: "https://niftech-website.vercel.app",
+      "@id": "https://www.niftechsl.com/#website",
+      url: "https://www.niftechsl.com",
       name: "NIFTECH Digital Infrastructure",
       publisher: {
-        "@id": "https://niftech-website.vercel.app/#organization",
+        "@id": "https://www.niftechsl.com/#organization",
       },
     },
   ],

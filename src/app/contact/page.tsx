@@ -160,7 +160,7 @@ export default function ContactPage() {
                     <MapPin className="w-5 h-5 text-cyber-400 mt-0.5 shrink-0" />
                     <div>
                       <p className="text-sm font-medium">Office</p>
-                      <p className="text-sm text-gray-300">Freetown, Sierra Leone</p>
+                      <p className="text-sm text-gray-300">190G Wilkinson Road, Freetown, Sierra Leone</p>
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
@@ -200,14 +200,14 @@ export default function ContactPage() {
 
               <div className="h-64 rounded-2xl overflow-hidden border border-gray-200">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126848.54563671899!2d-13.313142!3d8.4656765!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xf04c4f5af6b4c51%3A0x3448e6e5163a0b42!2sFreetown%2C%20Sierra%20Leone!5e0!3m2!1sen!2s!4v1714300000000!5m2!1sen!2s"
+                  src="https://www.google.com/maps?q=190G+Wilkinson+Road,+Freetown,+Sierra+Leone&output=embed"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="NIFTECH Office Location — Freetown, Sierra Leone"
+                  title="NIFTECH Office Location — 190G Wilkinson Road, Freetown, Sierra Leone"
                 />
               </div>
             </div>

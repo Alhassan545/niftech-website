@@ -63,7 +63,7 @@ export function ContactCard() {
           <MapPin className="w-5 h-5 text-cyber-600 mt-0.5 shrink-0" aria-hidden="true" />
           <div>
             <p className="text-sm font-medium text-navy-900">Location</p>
-            <p className="text-sm text-gray-600">Freetown, Sierra Leone</p>
+            <p className="text-sm text-gray-600">190G Wilkinson Road, Freetown, Sierra Leone</p>
           </div>
         </li>
       </ul>

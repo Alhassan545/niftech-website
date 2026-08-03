@@ -57,7 +57,7 @@ function wrapHtml(title: string, body: string): string {
     <h3>Contact NIFTECH</h3>
     <p><strong>Email:</strong> <a href="mailto:info@niftechsl.com">info@niftechsl.com</a></p>
     <p><strong>Phone:</strong> +232 76 646 665 / +212 617 227 085</p>
-    <p><strong>Website:</strong> <a href="https://niftech-website.vercel.app">niftech-website.vercel.app</a></p>
+    <p><strong>Website:</strong> <a href="https://www.niftechsl.com">www.niftechsl.com</a></p>
     <p><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/company/niftech">linkedin.com/company/niftech</a></p>
   </div>
   <div class="footer">
@@ -630,7 +630,7 @@ function consultationGuide(): string {
   <h2>How to Book Your Consultation</h2>
   <table>
     <tr><th>Method</th><th>Details</th></tr>
-    <tr><td><strong>Online</strong></td><td>Visit <a href="https://niftech-website.vercel.app/consultation">niftech-website.vercel.app/consultation</a></td></tr>
+    <tr><td><strong>Online</strong></td><td>Visit <a href="https://www.niftechsl.com/consultation">www.niftechsl.com/consultation</a></td></tr>
     <tr><td><strong>Email</strong></td><td>Send to info@niftechsl.com — Subject: "Consultation Request"</td></tr>
     <tr><td><strong>Phone / WhatsApp</strong></td><td>+232 76 646 665</td></tr>
   </table>

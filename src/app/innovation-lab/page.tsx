@@ -214,7 +214,7 @@ export default function InnovationLabPage() {
           <Lightbulb className="w-10 h-10 text-cyber-400 mx-auto mb-4" />
           <h2 className="text-3xl font-bold text-white mb-4">Interested in Collaborating?</h2>
           <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto">
-            Whether you're a researcher, institution, or organization interested in digital innovation partnerships — we'd love to hear from you.
+            Whether you&apos;re a researcher, institution, or organization interested in digital innovation partnerships — we&apos;d love to hear from you.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/consultation">

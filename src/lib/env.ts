@@ -45,6 +45,6 @@ export const env = {
   RESEND_API_KEY: process.env.RESEND_API_KEY ?? "",
   EMAIL_FROM: process.env.EMAIL_FROM ?? "NIFTECH <onboarding@resend.dev>",
   ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? "info@niftechsl.com",
-  SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? "https://niftech-website.vercel.app",
+  SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.niftechsl.com",
   SITE_NAME: process.env.NEXT_PUBLIC_SITE_NAME ?? "NIFTECH Cyber Security Firm",
 } as const;

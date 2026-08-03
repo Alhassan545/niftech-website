@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
                 NIFTECH Cyber Security Firm (&quot;NIFTECH&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) is committed to protecting
                 the privacy and personal data of our website visitors, clients, and partners. This Privacy
                 Policy explains how we collect, use, store, and protect your information when you visit our
-                website at <strong>niftech-website.vercel.app</strong> or engage with our services.
+                website at <strong>www.niftechsl.com</strong> or engage with our services.
               </p>
             </div>
 
@@ -169,7 +169,7 @@ export default function PrivacyPolicyPage() {
                 <p className="font-semibold text-navy-900">NIFTECH Cyber Security Firm</p>
                 <p className="text-gray-600 text-sm mt-1">Email: info@niftechsl.com</p>
                 <p className="text-gray-600 text-sm">Phone: +232 76 646 665</p>
-                <p className="text-gray-600 text-sm">Location: Freetown, Sierra Leone</p>
+                <p className="text-gray-600 text-sm">Location: 190G Wilkinson Road, Freetown, Sierra Leone</p>
               </div>
             </div>
           </div>

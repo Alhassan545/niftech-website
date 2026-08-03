@@ -191,7 +191,7 @@ export function Footer() {
             </span>
             <span className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-gold-500/60" />
-              Freetown, Sierra Leone
+              190G Wilkinson Road, Freetown, Sierra Leone
             </span>
           </div>
         </div>

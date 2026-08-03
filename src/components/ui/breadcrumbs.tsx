@@ -57,7 +57,7 @@ export function Breadcrumbs({ className = "" }: BreadcrumbsProps) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://niftech-website.vercel.app",
+        item: "https://www.niftechsl.com",
       },
       ...crumbs.map((crumb, i) => ({
         "@type": "ListItem",
@@ -65,7 +65,7 @@ export function Breadcrumbs({ className = "" }: BreadcrumbsProps) {
         name: crumb.label,
         ...(crumb.isLast
           ? {}
-          : { item: `https://niftech-website.vercel.app${crumb.href}` }),
+          : { item: `https://www.niftechsl.com${crumb.href}` }),
       })),
     ],
   };
