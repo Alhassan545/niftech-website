@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     title: "Contact Us | NIFTECH Cyber Security Firm",
     description:
       "Contact NIFTECH for cybersecurity consultations, IT support, and emergency incident response.",
-    url: "https://niftech.com/contact",
+    url: "https://niftechsl.com/contact",
   },
 };
 

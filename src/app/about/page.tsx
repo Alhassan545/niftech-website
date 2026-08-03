@@ -73,7 +73,7 @@ const timeline = [
   },
   {
     year: "Professional Service",
-    title: "Data Entry Officer — Electoral Commission of Sierra Leone",
+    title: "Data Entry Officer Electoral Commission of Sierra Leone",
     description:
       "Contributed to national democratic processes through precise data management and technical support during electoral operations.",
   },
