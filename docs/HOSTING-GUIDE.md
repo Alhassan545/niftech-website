@@ -263,9 +263,20 @@ After deployment:
 | `https://yourdomain.com/auth/login` | Login page |
 | `https://yourdomain.com/auth/register` | Registration page |
 
-### Default Admin Credentials (after running `npm run db:seed`):
-- **Email:** alhassankoroma54@gmail.com
-- **Password:** Set during seed (check `prisma/seed-admin.js`)
+### Initial Admin Provisioning
+There is no hardcoded seed script. Create the founder SUPER_ADMIN and general
+ADMIN account by calling the one-time bootstrap endpoint:
+
+```
+POST /api/seed-founder
+Header: x-seed-secret: <SEED_SECRET>
+```
+
+Set `SEED_SECRET`, `SEED_FOUNDER_PASSWORD`, and `SEED_ADMIN_PASSWORD` in your
+deployment environment variables before calling this endpoint. It permanently
+refuses to run once any `SUPER_ADMIN` account exists — see
+`src/app/api/seed-founder/route.ts`. Change the password immediately after
+first login.
 
 ---
 

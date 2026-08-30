@@ -182,16 +182,16 @@ The site works without a database (uses mock data from `src/data/`). To enable p
 # 2. Push the schema
 npx prisma db push
 
-# 3. Seed initial users (admin + demo client)
-npm run db:seed
-
-# 4. Browse data (optional)
+# 3. Browse data (optional)
 npm run db:studio
 ```
 
-**Default seed users:**
-- Admin: `admin@niftech.com` / `Admin123!`
-- Client: `client@example.com` / `Client123!`
+**Initial account provisioning:** there is no hardcoded seed script. The first
+SUPER_ADMIN and ADMIN accounts are created via a one-time, secret-gated
+bootstrap endpoint — `POST /api/seed-founder` — using passwords supplied
+through the `SEED_FOUNDER_PASSWORD` / `SEED_ADMIN_PASSWORD` environment
+variables (see `src/app/api/seed-founder/route.ts`). The endpoint permanently
+refuses to run once any `SUPER_ADMIN` exists.
 
 ### Database Models (14)
 
@@ -206,8 +206,7 @@ All submission models include `status` and `createdAt` indexes for efficient adm
 ```
 niftech-website/
 ├── prisma/
-│   ├── schema.prisma           # 14 models, indexed, with relations
-│   └── seed-admin.js           # Admin + demo user seeder
+│   └── schema.prisma           # 14 models, indexed, with relations
 ├── public/
 │   └── images/                 # Static images (logo, team photos)
 ├── src/

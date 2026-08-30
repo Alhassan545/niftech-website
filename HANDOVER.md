@@ -110,7 +110,6 @@ src/
 ├── types/         → NextAuth type extensions
 prisma/
 ├── schema.prisma  → 14 indexed models with relations
-├── seed-admin.js  → Admin + demo user seeder
 public/
 ├── images/        → Logo, team photos, industry illustrations
 ```

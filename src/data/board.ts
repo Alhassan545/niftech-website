@@ -15,10 +15,10 @@ export const boardMembers: BoardMember[] = [
     id: "dr-abu-bakarr-karim",
     name: "Dr. Abu Bakarr Karim",
     title: "Board Member & Strategic Investor",
-    role: "50% Shareholder",
+    role: "Board Member & Strategic Investor",
     image: "/images/board-karim.jpg",
     summary:
-      "Dr. Abu Bakarr Karim is a distinguished diplomat, medical professional, and international development strategist who serves as a Board Member and Strategic Investor of NIFTECH, holding a 50% shareholding in the company. As Ambassador Extraordinary and Plenipotentiary of the Republic of Sierra Leone to the People's Republic of China and a Board Member of the International Fund for Agricultural Development (IFAD), he brings world-class governance experience, deep international networks, and a proven record of investment and institutional leadership across Africa and Asia.",
+      "Dr. Abu Bakarr Karim is a distinguished diplomat, medical professional, and international development strategist who serves as a Board Member and Strategic Investor of NIFTECH. As Ambassador Extraordinary and Plenipotentiary of the Republic of Sierra Leone to the People's Republic of China and a Board Member of the International Fund for Agricultural Development (IFAD), he brings world-class governance experience, deep international networks, and a proven record of investment and institutional leadership across Africa and Asia.",
     highlights: [
       "Ambassador Extraordinary and Plenipotentiary of Sierra Leone to the People's Republic of China",
       "Board Member, International Fund for Agricultural Development (IFAD)",
